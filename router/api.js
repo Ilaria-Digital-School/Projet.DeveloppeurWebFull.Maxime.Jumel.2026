@@ -213,133 +213,145 @@ router.get("/project", async (req, res) => {
     }
 });
 
+// ── Projets ───────────────────────────────────────────────────────────────
 router.post("/projects", isAdmin, upload.single("image"), async (req, res) => {
+    // ─── Étape 1 : validation ──────────────────────────────────────────────
+    const { value, error } = parseProjectInput(req.body);
+    if (error) return res.status(400).json({ success: false, message: error });
+
+    // ─── Étape 2 : opération base de données ──────────────────────────────
+    let project;
     try {
-        const { value, error } = parseProjectInput(req.body);
-        if (error) return res.status(400).json({ success: false, message: error });
-        const project = await Project.create({ ...value, imageUrl: imageDataUri(req.file) });
-        if (!req.xhr && !req.headers.accept?.includes("json")) return res.redirect("/dashboard?success=project_created");
-        res.status(201).json({ success: true, project });
-    } catch (error) {
-        console.error("Erreur création du projet:", error);
-        res.status(500).json({ success: false, message: "Impossible de créer le projet." });
+        project = await Project.create({ ...value, imageUrl: imageDataUri(req.file) });
+    } catch (err) {
+        console.error("Erreur création projet:", err);
+        return res.status(500).json({ success: false, message: "Impossible de créer le projet." });
     }
+
+    // ─── Étape 3 : réponse ─────────────────────────────────────────────────
+    if (!req.xhr && !req.headers.accept?.includes("json")) return res.redirect("/dashboard?success=project_created");
+    return res.status(201).json({ success: true, project });
 });
 
 router.put("/projects/:id", isAdmin, upload.single("image"), async (req, res) => {
+    // ─── Étape 1 : validation ──────────────────────────────────────────────
+    if (!mongoose.isValidObjectId(req.params.id))
+        return res.status(404).json({ success: false, message: "Projet introuvable." });
+    const { value, error } = parseProjectInput(req.body);
+    if (error) return res.status(400).json({ success: false, message: error });
+    if (req.file) value.imageUrl = imageDataUri(req.file);
+
+    // ─── Étape 2 : opération base de données ──────────────────────────────
+    let project;
     try {
-        if (!mongoose.isValidObjectId(req.params.id)) {
-            return res.status(404).json({ success: false, message: "Projet introuvable." });
-        }
-        const { value, error } = parseProjectInput(req.body);
-        if (error) return res.status(400).json({ success: false, message: error });
-        if (req.file) value.imageUrl = imageDataUri(req.file);
-        const project = await Project.findByIdAndUpdate(req.params.id, value, { new: true, runValidators: true });
-        if (!project) return res.status(404).json({ success: false, message: "Projet introuvable." });
-        return res.json({ success: true, project });
-    } catch (error) {
-        console.error("Erreur modification projet:", error);
+        project = await Project.findByIdAndUpdate(req.params.id, value, { new: true, runValidators: true });
+    } catch (err) {
+        console.error("Erreur modification projet:", err);
         return res.status(500).json({ success: false, message: "Impossible de modifier le projet." });
     }
+    if (!project) return res.status(404).json({ success: false, message: "Projet introuvable." });
+
+    // ─── Étape 3 : réponse ─────────────────────────────────────────────────
+    return res.json({ success: true, project });
 });
 
 router.delete("/projects/:id", isAdmin, async (req, res) => {
+    // ─── Étape 1 : validation ──────────────────────────────────────────────
+    if (!mongoose.isValidObjectId(req.params.id))
+        return res.status(404).json({ success: false, message: "Projet introuvable." });
+
+    // ─── Étape 2 : opération base de données ──────────────────────────────
+    let project;
     try {
-        if (!mongoose.isValidObjectId(req.params.id)) {
-            return res.status(404).json({ success: false, message: "Projet introuvable." });
-        }
-        const project = await Project.findByIdAndDelete(req.params.id);
-        if (!project) return res.status(404).json({ success: false, message: "Projet introuvable." });
-        return res.json({ success: true, message: "Projet supprimé." });
-    } catch (error) {
-        console.error("Erreur suppression projet:", error);
+        project = await Project.findByIdAndDelete(req.params.id);
+    } catch (err) {
+        console.error("Erreur suppression projet:", err);
         return res.status(500).json({ success: false, message: "Impossible de supprimer le projet." });
     }
+    if (!project) return res.status(404).json({ success: false, message: "Projet introuvable." });
+
+    // ─── Étape 3 : réponse ─────────────────────────────────────────────────
+    return res.json({ success: true, message: "Projet supprimé." });
 });
 
 router.get("/page", (req, res) => {
     res.render("page", { user: req.session?.user || null });
 });
-// Ajouter un article avec image stockée directement dans MongoDB.
+// ── Articles ──────────────────────────────────────────────────────────────
 router.post("/articles", isAdmin, upload.single("image"), async (req, res) => {
-  try {
+    // ─── Étape 1 : validation ──────────────────────────────────────────────
     const { title, slogan, description, category } = req.body || {};
-    const normalizedTitle = typeof title === "string" ? title.trim() : "";
-    const normalizedSlogan = typeof slogan === "string" ? slogan.trim() : "";
-    const normalizedDescription = typeof description === "string" ? description.trim() : "";
-    const normalizedCategory = typeof category === "string" ? category.trim() : "";
+    const t = typeof title === "string" ? title.trim() : "";
+    const s = typeof slogan === "string" ? slogan.trim() : "";
+    const d = typeof description === "string" ? description.trim() : "";
+    const c = typeof category === "string" ? category.trim() : "";
     const image = imageDataUri(req.file) || (typeof req.body?.image === "string" ? req.body.image.trim() : "");
+    if (!t || t.length > 160 || !s || s.length > 160 || !d || d.length > 5000 || !c || !mongoose.isValidObjectId(c) || !image)
+        return res.status(400).json({ success: false, message: "Le titre, le slogan, la description, la catégorie et l'image sont obligatoires." });
 
-    if (!normalizedTitle || normalizedTitle.length > 160 ||
-        !normalizedSlogan || normalizedSlogan.length > 160 ||
-        !normalizedDescription || normalizedDescription.length > 5000 ||
-
-        !normalizedCategory || !mongoose.isValidObjectId(normalizedCategory) || !image) {
-      return res.status(400).json({
-        success: false,
-        message: "Le titre, la description, la catégorie et l'image sont obligatoires."
-      });
-    }
-    
-    const categoryDocument = await Category.findById(normalizedCategory).select("_id");
-    if (!categoryDocument) {
-      return res.status(400).json({ success: false, message: "La catégorie sélectionnée est invalide." });
+    // ─── Étape 2 : opération base de données ──────────────────────────────
+    let article;
+    try {
+        if (!await Category.exists({ _id: c }))
+            return res.status(400).json({ success: false, message: "La catégorie sélectionnée est invalide." });
+        article = await Article.create({ title: t, slogan: s, description: d, image, category: c, date: new Date().toLocaleDateString() });
+    } catch (err) {
+        console.error("Erreur création article:", err);
+        return res.status(500).json({ success: false, message: "Impossible de créer l'article." });
     }
 
-    const newArticle = new Article({
-      title: normalizedTitle,
-      description: normalizedDescription,
-      image,
-    slogan: normalizedSlogan,
-      category: normalizedCategory,
-      date: new Date().toLocaleDateString()
-    });
-
-    await newArticle.save();
-    if (!req.xhr && !req.headers.accept?.includes("json")) {
-      return res.redirect("/dashboard?success=article_created");
-    }
-    res.json({ success: true, article: newArticle });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
+    // ─── Étape 3 : réponse ─────────────────────────────────────────────────
+    if (!req.xhr && !req.headers.accept?.includes("json")) return res.redirect("/dashboard?success=article_created");
+    return res.status(201).json({ success: true, article });
 });
 
 router.put("/articles/:id", isAdmin, upload.single("image"), async (req, res) => {
-  try {
+    // ─── Étape 1 : validation ──────────────────────────────────────────────
     const { title, slogan, description, category } = req.body || {};
     const patch = {
-      title: typeof title === "string" ? title.trim() : "",
-      slogan: typeof slogan === "string" ? slogan.trim() : "",
-      description: typeof description === "string" ? description.trim() : "",
-      category: typeof category === "string" ? category.trim() : ""
+        title:       typeof title       === "string" ? title.trim()       : "",
+        slogan:      typeof slogan      === "string" ? slogan.trim()      : "",
+        description: typeof description === "string" ? description.trim() : "",
+        category:    typeof category    === "string" ? category.trim()    : ""
     };
-    if (!patch.title || patch.title.length > 160 || !patch.slogan || patch.slogan.length > 160 || !patch.description ||
-        patch.description.length > 5000 || !patch.category || !mongoose.isValidObjectId(patch.category)) {
-      return res.status(400).json({ success: false, message: "Les champs de l'article sont invalides." });
+    if (!patch.title || patch.title.length > 160 || !patch.slogan || patch.slogan.length > 160 ||
+        !patch.description || patch.description.length > 5000 || !patch.category || !mongoose.isValidObjectId(patch.category))
+        return res.status(400).json({ success: false, message: "Les champs de l'article sont invalides." });
+
+    // ─── Étape 2 : opération base de données ──────────────────────────────
+    let article;
+    try {
+        if (!await Category.exists({ _id: patch.category }))
+            return res.status(400).json({ success: false, message: "La catégorie sélectionnée est invalide." });
+        if (req.file) patch.image = imageDataUri(req.file);
+        article = await Article.findByIdAndUpdate(req.params.id, patch, { new: true, runValidators: true });
+    } catch (err) {
+        console.error("Erreur modification article:", err);
+        return res.status(500).json({ success: false, message: "Impossible de modifier l'article." });
     }
-    if (!await Category.exists({ _id: patch.category })) {
-      return res.status(400).json({ success: false, message: "La catégorie sélectionnée est invalide." });
-    }
-    if (req.file) patch.image = imageDataUri(req.file);
-    const article = await Article.findByIdAndUpdate(req.params.id, patch, { new: true, runValidators: true });
     if (!article) return res.status(404).json({ success: false, message: "Article introuvable." });
+
+    // ─── Étape 3 : réponse ─────────────────────────────────────────────────
     return res.json({ success: true, article });
-  } catch (error) {
-    console.error("Erreur modification article:", error);
-    return res.status(500).json({ success: false, message: "Impossible de modifier l'article." });
-  }
 });
 
 router.delete("/articles/:id", isAdmin, async (req, res) => {
-  try {
-    const article = await Article.findByIdAndDelete(req.params.id);
+    // ─── Étape 1 : validation ──────────────────────────────────────────────
+    if (!mongoose.isValidObjectId(req.params.id))
+        return res.status(404).json({ success: false, message: "Article introuvable." });
+
+    // ─── Étape 2 : opération base de données ──────────────────────────────
+    let article;
+    try {
+        article = await Article.findByIdAndDelete(req.params.id);
+    } catch (err) {
+        console.error("Erreur suppression article:", err);
+        return res.status(500).json({ success: false, message: "Impossible de supprimer l'article." });
+    }
     if (!article) return res.status(404).json({ success: false, message: "Article introuvable." });
+
+    // ─── Étape 3 : réponse ─────────────────────────────────────────────────
     return res.json({ success: true, message: "Article supprimé." });
-  } catch (error) {
-    console.error("Erreur suppression article:", error);
-    return res.status(500).json({ success: false, message: "Impossible de supprimer l'article." });
-  }
 });
 // newletter routes
 const newsletterToken = (email) => crypto
@@ -687,162 +699,161 @@ router.get("/services", async (req, res) => {
     }
 });
 
-router.post("/create-category", isAdmin, async (req, res) => {
-    const { name, description, icon } = req.body || {};
+// ══════════════════════════════════════════════════════════════════════════
+//  ADMIN CRUD FACTORY  –  3 étapes : valider → exécuter → répondre
+//
+//  Génère les handlers create / update / remove pour une ressource admin.
+//  Chaque handler généré suit invariablement :
+//    Étape 1 – Validation des entrées
+//    Étape 2 – Opération base de données
+//    Étape 3 – Réponse HTTP
+// ══════════════════════════════════════════════════════════════════════════
+const makeAdminCrud = (entityName, { validateCreate, validateUpdate, executeCreate, executeUpdate, executeDelete }) => {
+    const serverErr = (res, verb, err) => {
+        console.error(`Erreur ${verb} ${entityName}:`, err);
+        return res.status(500).json({ success: false, errcode: 500, message: `Impossible de ${verb} ${entityName.toLowerCase()}.` });
+    };
 
-    const missing = requireFields({ name, description, icon }, ["name", "description", "icon"]);
-    if (missing) return badRequest(res, missing);
+    return {
+        create: async (req, res) => {
+            // ─── Étape 1 : validation ──────────────────────────────────
+            const { data, error } = validateCreate(req.body || {});
+            if (error) return badRequest(res, error);
 
-    const { error, patch } = buildPatch({ name, description, icon }, ["name", "description", "icon"]);
-    if (error) return badRequest(res, error);
-
-    try {
-        const existing = await findCategoryByName(patch.name);
-        if (existing) {
-            return conflict(res, "Cette catégorie existe déjà.");
-        }
-
-        const newCategory = new Category(patch);
-        await newCategory.save();
-
-        return res.status(201).json({ success: true, message: "Catégorie créée avec succès.", redirect: "/services" });
-    } catch (error) {
-        // Doublonattrapé par l'index unique (-course entre deux requêtes).
-        if (error?.code === 11000) {
-            return conflict(res, "Cette catégorie existe déjà.");
-        }
-        console.error("Erreur création catégorie:", error);
-        return res.status(500).json({ success: false, errcode: 500, message: "Impossible de créer la catégorie." });
-    }
-});
-
-router.put("/update-category/:id", isAdmin, async (req, res) => {
-    const { id } = req.params;
-    if (!isValidId(id)) return badRequest(res, "Identifiant invalide.");
-
-    const { error, patch } = buildPatch(req.body || {}, ["name", "description", "icon"]);
-    if (error) return badRequest(res, error);
-
-    try {
-        if (patch.name) {
-            const duplicate = await findCategoryByName(patch.name, id);
-            if (duplicate) {
-                return conflict(res, "Cette catégorie existe déjà.");
+            // ─── Étape 2 : opération base de données ───────────────────
+            let doc;
+            try { doc = await executeCreate(data); }
+            catch (err) {
+                if (err?.code === 11000) return conflict(res, `${entityName} déjà existant(e).`);
+                if (err?.constraintMsg) return conflict(res, err.constraintMsg);
+                return serverErr(res, "créer", err);
             }
-        }
 
-        const updated = await Category.findByIdAndUpdate(id, patch, {
-            new: true,
-            runValidators: true
-        });
-        if (!updated) return notFound(res, "Catégorie");
+            // ─── Étape 3 : réponse ─────────────────────────────────────
+            return res.status(201).json({ success: true, message: `${entityName} créé(e) avec succès.`, data: doc });
+        },
 
-        return res.status(200).json({ success: true, message: "Catégorie mise à jour avec succès." });
-    } catch (error) {
-        if (error?.code === 11000) {
-            return conflict(res, "Cette catégorie existe déjà.");
+        update: async (req, res) => {
+            // ─── Étape 1 : validation ──────────────────────────────────
+            const { id } = req.params;
+            if (!isValidId(id)) return badRequest(res, "Identifiant invalide.");
+            const { data, error } = validateUpdate(req.body || {});
+            if (error) return badRequest(res, error);
+
+            // ─── Étape 2 : opération base de données ───────────────────
+            let doc;
+            try { doc = await executeUpdate(id, data); }
+            catch (err) {
+                if (err?.code === 11000) return conflict(res, `${entityName} déjà existant(e).`);
+                if (err?.constraintMsg) return conflict(res, err.constraintMsg);
+                return serverErr(res, "mettre à jour", err);
+            }
+            if (!doc) return notFound(res, entityName);
+
+            // ─── Étape 3 : réponse ─────────────────────────────────────
+            return res.status(200).json({ success: true, message: `${entityName} mis(e) à jour avec succès.` });
+        },
+
+        remove: async (req, res) => {
+            // ─── Étape 1 : validation ──────────────────────────────────
+            const { id } = req.params;
+            if (!isValidId(id)) return badRequest(res, "Identifiant invalide.");
+
+            // ─── Étape 2 : opération base de données ───────────────────
+            let doc;
+            try { doc = await executeDelete(id); }
+            catch (err) {
+                if (err?.constraintMsg) return conflict(res, err.constraintMsg);
+                return serverErr(res, "supprimer", err);
+            }
+            if (!doc) return notFound(res, entityName);
+
+            // ─── Étape 3 : réponse ─────────────────────────────────────
+            return res.status(200).json({ success: true, message: `${entityName} supprimé(e) avec succès.` });
         }
-        console.error("Erreur mise à jour catégorie:", error);
-        return res.status(500).json({ success: false, errcode: 500, message: "Impossible de mettre à jour la catégorie." });
+    };
+};
+
+// ── Catégories ────────────────────────────────────────────────────────────
+const categoryCrud = makeAdminCrud("Catégorie", {
+    validateCreate: (body) => {
+        const missing = requireFields(body, ["name", "description", "icon"]);
+        if (missing) return { error: missing };
+        const { error, patch } = buildPatch(body, ["name", "description", "icon"]);
+        return { data: patch, error };
+    },
+    validateUpdate: (body) => {
+        const { error, patch } = buildPatch(body, ["name", "description", "icon"]);
+        return { data: patch, error };
+    },
+    executeCreate: async (data) => {
+        const dup = await findCategoryByName(data.name);
+        if (dup) { const e = new Error("Doublon"); e.code = 11000; throw e; }
+        const cat = new Category(data);
+        await cat.save();
+        return cat;
+    },
+    executeUpdate: async (id, data) => {
+        if (data.name) {
+            const dup = await findCategoryByName(data.name, id);
+            if (dup) { const e = new Error("Doublon"); e.code = 11000; throw e; }
+        }
+        return Category.findByIdAndUpdate(id, data, { new: true, runValidators: true });
+    },
+    executeDelete: async (id) => {
+        if (await Service.exists({ category: id }))
+            throw Object.assign(new Error(), { constraintMsg: "Cette catégorie contient encore des services." });
+        return Category.findByIdAndDelete(id);
     }
 });
 
-router.delete("/delete-category/:id", isAdmin, async (req, res) => {
-    const { id } = req.params;
-    if (!isValidId(id)) return badRequest(res, "Identifiant invalide.");
+router.post("/create-category",    isAdmin, categoryCrud.create);
+router.put("/update-category/:id", isAdmin, categoryCrud.update);
+router.delete("/delete-category/:id", isAdmin, categoryCrud.remove);
 
-    try {
-        // On refuse de supprimer une catégorie encore utilisée : cela laisserait
-        // des services orphelins.
-        if (await Service.exists({ category: id })) {
-            return conflict(res, "Cette catégorie contient encore des services.");
+// ── Services ──────────────────────────────────────────────────────────────
+const serviceCrud = makeAdminCrud("Service", {
+    validateCreate: (body) => {
+        const missing = requireFields(body, ["name", "description", "categoryId"]);
+        if (missing) return { error: missing };
+        const { error, patch } = buildPatch(body, ["name", "description"]);
+        if (error) return { error };
+        const categoryId = typeof body.categoryId === "string" ? body.categoryId.trim() : "";
+        if (!isValidId(categoryId)) return { error: "Catégorie invalide." };
+        return { data: { ...patch, categoryId } };
+    },
+    validateUpdate: (body) => {
+        const { error, patch } = buildPatch(body, ["name", "description"]);
+        if (error) return { error };
+        const { categoryId } = body;
+        if (categoryId !== undefined) {
+            const tid = typeof categoryId === "string" ? categoryId.trim() : "";
+            if (!isValidId(tid)) return { error: "Catégorie invalide." };
+            patch.categoryId = tid;
         }
-
-        const deleted = await Category.findByIdAndDelete(id);
-        if (!deleted) return notFound(res, "Catégorie");
-
-        return res.status(200).json({ success: true, message: "Catégorie supprimée avec succès." });
-    } catch (error) {
-        console.error("Erreur suppression catégorie:", error);
-        return res.status(500).json({ success: false, errcode: 500, message: "Impossible de supprimer la catégorie." });
-    }
-});
-
-router.post("/create-service", isAdmin, async (req, res) => {
-    const { name, description, categoryId } = req.body || {};
-
-    const missing = requireFields({ name, description, categoryId }, ["name", "description", "categoryId"]);
-    if (missing) return badRequest(res, missing);
-
-    const { error, patch } = buildPatch({ name, description }, ["name", "description"]);
-    if (error) return badRequest(res, error);
-
-    if (!isNonEmptyString(categoryId) || !isValidId(categoryId.trim())) {
-        return badRequest(res, "Catégorie invalide.");
-    }
-
-    try {
-        const category = await Category.findById(categoryId.trim());
-        if (!category) return notFound(res, "Catégorie");
-
-        const newService = new Service({ ...patch, category: category._id });
-        await newService.save();
-
-        return res.status(201).json({ success: true, message: "Service créé avec succès.", redirect: "/services" });
-    } catch (error) {
-        console.error("Erreur création service:", error);
-        return res.status(500).json({ success: false, errcode: 500, message: "Impossible de créer le service." });
-    }
-});
-
-router.put("/update-service/:id", isAdmin, async (req, res) => {
-    const { id } = req.params;
-    if (!isValidId(id)) return badRequest(res, "Identifiant invalide.");
-
-    const { name, description, categoryId } = req.body || {};
-    const { error, patch } = buildPatch({ name, description }, ["name", "description"]);
-    if (error) return badRequest(res, error);
-
-    if (categoryId !== undefined) {
-        if (!isNonEmptyString(categoryId) || !isValidId(categoryId.trim())) {
-            return badRequest(res, "Catégorie invalide.");
+        return { data: patch };
+    },
+    executeCreate: async ({ categoryId, ...data }) => {
+        const cat = await Category.findById(categoryId);
+        if (!cat) throw Object.assign(new Error(), { constraintMsg: "Catégorie introuvable." });
+        const svc = new Service({ ...data, category: cat._id });
+        await svc.save();
+        return svc;
+    },
+    executeUpdate: async (id, { categoryId, ...data }) => {
+        if (categoryId) {
+            const cat = await Category.findById(categoryId);
+            if (!cat) throw Object.assign(new Error(), { constraintMsg: "Catégorie introuvable." });
+            data.category = cat._id;
         }
-        patch.category = categoryId.trim();
-    }
-
-    try {
-        if (patch.category) {
-            const category = await Category.findById(patch.category);
-            if (!category) return notFound(res, "Catégorie");
-        }
-
-        const updated = await Service.findByIdAndUpdate(id, patch, {
-            new: true,
-            runValidators: true
-        });
-        if (!updated) return notFound(res, "Service");
-
-        return res.status(200).json({ success: true, message: "Service mis à jour avec succès." });
-    } catch (error) {
-        console.error("Erreur mise à jour service:", error);
-        return res.status(500).json({ success: false, errcode: 500, message: "Impossible de mettre à jour le service." });
-    }
+        return Service.findByIdAndUpdate(id, data, { new: true, runValidators: true });
+    },
+    executeDelete: async (id) => Service.findByIdAndDelete(id)
 });
 
-router.delete("/delete-service/:id", isAdmin, async (req, res) => {
-    const { id } = req.params;
-    if (!isValidId(id)) return badRequest(res, "Identifiant invalide.");
-
-    try {
-        const deleted = await Service.findByIdAndDelete(id);
-        if (!deleted) return notFound(res, "Service");
-
-        return res.status(200).json({ success: true, message: "Service supprimé avec succès." });
-    } catch (error) {
-        console.error("Erreur suppression service:", error);
-        return res.status(500).json({ success: false, errcode: 500, message: "Impossible de supprimer le service." });
-    }
-});
+router.post("/create-service",    isAdmin, serviceCrud.create);
+router.put("/update-service/:id", isAdmin, serviceCrud.update);
+router.delete("/delete-service/:id", isAdmin, serviceCrud.remove);
 
 // Page de confirmation apres un reinitialisation reussie. Declaree avant
 // `/reset-password/:token` pour ne pas etre capturee par le parametre.
@@ -1289,10 +1300,10 @@ router.post("/api/orders/:orderId/delete", isAdmin, async (req, res) => {
 router.post("/profile/update/:id", isClient, upload.single("avatar"), async (req, res) => {
     try {
         const sessionUser = req.session.user;
-        const targetId = req.params.id || sessionUser.id;
+        const targetId = String(req.params.id || sessionUser.id);
 
         // Seul l'utilisateur lui-même ou un admin/dev peut modifier ce profil
-        if (sessionUser.id !== targetId && sessionUser.role !== "admin" && sessionUser.role !== "developper") {
+        if (String(sessionUser.id) !== targetId && sessionUser.role !== "admin" && sessionUser.role !== "developper") {
             return res.status(403).json({ message: "Accès refusé", errcode: 403, success: false });
         }
 
@@ -1326,15 +1337,19 @@ router.post("/profile/update/:id", isClient, upload.single("avatar"), async (req
         }
 
         // L'image est conservée dans MongoDB sous forme de data URI.
+        // On efface explicitement l'ancienne avant d'écrire la nouvelle.
         if (req.file) {
+            userDoc.avatar = "";
             userDoc.avatar = imageDataUri(req.file);
+        } else if (req.body?.removeAvatar === "1") {
+            userDoc.avatar = "";
         }
 
         userDoc.updatedAt = new Date();
         await userDoc.save();
 
         // Mettre à jour la session si l'utilisateur met à jour son propre profil
-        if (sessionUser.id === targetId) {
+        if (String(sessionUser.id) === targetId) {
             req.session.user.pseudo = userDoc.pseudo;
             req.session.user.email = userDoc.email;
             req.session.user.avatar = userDoc.avatar;
@@ -1684,6 +1699,21 @@ router.post("/api/admin/users/update", isAdmin, async (req, res) => {
     }
 });
 
+// Admin : Commandes d'un utilisateur spécifique
+router.get("/api/admin/users/:userId/orders", isAdmin, async (req, res) => {
+    const { userId } = req.params;
+    if (!mongoose.isValidObjectId(userId))
+        return res.status(400).json({ success: false, message: "Identifiant invalide." });
+    try {
+        const user = await User.findById(userId).select("pseudo email orders").lean();
+        if (!user) return res.status(404).json({ success: false, message: "Utilisateur introuvable." });
+        return res.json({ success: true, user: { pseudo: user.pseudo, email: user.email }, orders: user.orders || [] });
+    } catch (err) {
+        console.error("Erreur récupération commandes client:", err);
+        return res.status(500).json({ success: false, message: "Erreur serveur." });
+    }
+});
+
 // Admin : Bannir ou débannir rapidement un utilisateur
 router.post("/api/admin/users/:userId/toggle-ban", isAdmin, async (req, res) => {
     try {
@@ -1936,6 +1966,120 @@ router.get("/logout", (req, res) => {
         });
     } else {
         res.redirect("/login");
+    }
+});
+
+// ──────────────────────────────────────────────
+// RGPD — Portabilité et droit à l'effacement
+// ──────────────────────────────────────────────
+
+router.get("/api/gdpr/export", isAuthenticated, async (req, res) => {
+    try {
+        const user = await User.findById(req.session.user.id).lean();
+        if (!user) {
+            return res.status(404).json({ success: false, message: "Utilisateur introuvable." });
+        }
+
+        const exportData = {
+            exported_at: new Date().toISOString(),
+            profile: {
+                pseudo: user.pseudo,
+                email: user.email,
+                role: user.role,
+                status: user.status,
+                emailVerified: user.emailVerified,
+                solde: user.solde,
+                credits: user.credits,
+                createdAt: user.createdAt,
+                updatedAt: user.updatedAt
+            },
+            orders: (user.orders || []).map(o => ({
+                id: o.id,
+                name: o.name,
+                description: o.description,
+                price: o.price,
+                quantity: o.quantity,
+                total_price: o.total_price,
+                status: o.status,
+                created_at: o.created_at,
+                updated_at: o.updated_at
+            })),
+            quote_requests: (user.quoteRequests || []).map(q => ({
+                title: q.title,
+                description: q.description,
+                service: q.service,
+                budget: q.budget,
+                desiredDate: q.desiredDate,
+                status: q.status,
+                createdAt: q.createdAt,
+                updatedAt: q.updatedAt
+            })),
+            support_tickets: (user.ticketClient || []).map(t => ({
+                title: t.title,
+                message: t.message,
+                status: t.status,
+                createdAt: t.createdAt,
+                updatedAt: t.updatedAt,
+                replies: (t.replies || []).map(r => ({
+                    sender: r.sender,
+                    role: r.role,
+                    message: r.message,
+                    createdAt: r.createdAt
+                }))
+            }))
+        };
+
+        const filename = `mes-donnees-${user.pseudo}-${Date.now()}.json`;
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+        res.setHeader("Content-Type", "application/json; charset=utf-8");
+        return res.send(JSON.stringify(exportData, null, 2));
+    } catch (error) {
+        console.error("Erreur export RGPD:", error);
+        return res.status(500).json({ success: false, message: "Impossible d'exporter vos données." });
+    }
+});
+
+router.post("/api/gdpr/delete-account", isAuthenticated, async (req, res) => {
+    const { password } = req.body || {};
+
+    if (typeof password !== "string" || !password.trim()) {
+        return res.status(400).json({ success: false, message: "Mot de passe requis pour confirmer la suppression." });
+    }
+
+    try {
+        const user = await User.findById(req.session.user.id).select("+password");
+        if (!user) {
+            return res.status(404).json({ success: false, message: "Utilisateur introuvable." });
+        }
+
+        const validPassword = await bcrypt.compare(password, user.password);
+        if (!validPassword) {
+            return res.status(401).json({ success: false, message: "Mot de passe incorrect. La suppression a été annulée." });
+        }
+
+        const pseudo = user.pseudo;
+        await User.findByIdAndDelete(user._id);
+
+        try {
+            await recordActivity({
+                type: "user",
+                action: "Compte supprimé (RGPD)",
+                description: `Compte de ${pseudo} supprimé sur demande de l'utilisateur.`,
+                actor: pseudo,
+                metadata: { ip: req.ip }
+            });
+        } catch (_) {}
+
+        req.session.destroy(() => {});
+
+        return res.status(200).json({
+            success: true,
+            message: "Votre compte et toutes vos données ont été définitivement supprimés.",
+            redirect: "/"
+        });
+    } catch (error) {
+        console.error("Erreur suppression RGPD:", error);
+        return res.status(500).json({ success: false, message: "Impossible de supprimer votre compte. Réessayez plus tard." });
     }
 });
 

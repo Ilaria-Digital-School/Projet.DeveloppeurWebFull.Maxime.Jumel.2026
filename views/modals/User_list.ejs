@@ -126,9 +126,12 @@
                                     <td class="text-center">
                                         <div class="d-flex justify-content-center gap-1">
                                             <button class="btn btn-sm btn-outline-primary px-2 py-1"
-                                                    title="Voir"
-                                                    style="font-size:.75rem;">
-                                                <i class="fa-solid fa-eye"></i>
+                                                    title="Voir les commandes"
+                                                    style="font-size:.75rem;"
+                                                    data-action="view-client-orders"
+                                                    data-user-id="<%= u._id %>"
+                                                    data-user-pseudo="<%= u.pseudo %>">
+                                                <i class="fa-solid fa-cart-shopping"></i>
                                             </button>
                                             <button class="btn btn-sm btn-outline-warning px-2 py-1"
                                                     title="Modifier l'utilisateur"
@@ -192,6 +195,51 @@
     </div>
 </div>
 
+<!-- Modal : Commandes d'un client -->
+<div class="modal fade" id="modalClientOrders" tabindex="-1" aria-labelledby="clientOrdersLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header" style="background:#181a1b;">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center"
+                         style="width:2.5rem;height:2.5rem;background:rgba(99,102,241,.2);">
+                        <i class="fa-solid fa-cart-shopping" style="color:#818cf8;"></i>
+                    </div>
+                    <h5 class="modal-title fw-bold text-white mb-0" id="clientOrdersTitle">Commandes du client</h5>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+
+            <div class="modal-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-dark" style="font-size:.82rem;letter-spacing:.04em;">
+                            <tr>
+                                <th class="ps-3">#</th>
+                                <th>ID</th>
+                                <th>Produit / Prestation</th>
+                                <th>Qté</th>
+                                <th>Prix unit.</th>
+                                <th>Total</th>
+                                <th>Statut</th>
+                                <th class="pe-3">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientOrdersBody">
+                            <tr><td colspan="8" class="text-center py-4 text-muted">Chargement…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer bg-light border-top justify-content-end">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script nonce="<%= cspNonce %>">
 // Filtres et actions sont câblés ici : la CSP interdit les attributs on* inline.
 document.addEventListener('DOMContentLoaded', () => {
@@ -237,6 +285,64 @@ function filterUsers() {
 
     const counter = document.getElementById('userCount');
     if (counter) counter.textContent = visible + ' résultat' + (visible !== 1 ? 's' : '');
+}
+
+document.addEventListener('click', function (evt) {
+    const btn = evt.target.closest('[data-action="view-client-orders"]');
+    if (!btn) return;
+    openClientOrders(btn.dataset.userId, btn.dataset.userPseudo);
+});
+
+async function openClientOrders(userId, pseudo) {
+    const modal = new bootstrap.Modal(document.getElementById('modalClientOrders'));
+    document.getElementById('clientOrdersTitle').textContent = `Commandes de ${pseudo}`;
+    document.getElementById('clientOrdersBody').innerHTML =
+        `<tr><td colspan="7" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Chargement…</td></tr>`;
+    modal.show();
+
+    try {
+        const res  = await fetch(`/api/admin/users/${userId}/orders`, { headers: { Accept: 'application/json' } });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || 'Erreur serveur');
+
+        const orders = data.orders || [];
+        if (orders.length === 0) {
+            document.getElementById('clientOrdersBody').innerHTML =
+                `<tr><td colspan="7" class="text-center py-5 text-muted"><i class="fa-solid fa-cart-shopping fa-2x mb-3 d-block opacity-25"></i>Aucune commande pour ce client</td></tr>`;
+            return;
+        }
+
+        const statusBadge = s => {
+            const map = {
+                'Complété':   ['success',  'circle-check'],
+                'En cours':   ['warning',  'spinner'],
+                'En attente': ['info',     'clock'],
+                'Annulé':     ['danger',   'ban'],
+            };
+            const [col, icon] = map[s] || ['secondary', 'circle'];
+            return `<span class="badge rounded-pill bg-${col} bg-opacity-10 text-${col} border border-${col} border-opacity-25" style="font-size:.78rem;">
+                        <i class="fa-solid fa-${icon} me-1"></i>${s}
+                    </span>`;
+        };
+
+        document.getElementById('clientOrdersBody').innerHTML = orders.map((o, i) => `
+            <tr>
+                <td class="ps-3 text-muted" style="font-size:.8rem;">${i + 1}</td>
+                <td><span class="badge font-monospace bg-secondary bg-opacity-10 text-dark border border-secondary border-opacity-25" style="font-size:.78rem;">#ORD-${o.id}</span></td>
+                <td>
+                    <div class="fw-semibold text-dark" style="font-size:.88rem;">${o.name}</div>
+                    ${o.description ? `<small class="text-muted text-truncate d-inline-block" style="max-width:220px;font-size:.75rem;">${o.description}</small>` : ''}
+                </td>
+                <td style="font-size:.85rem;">${o.quantity ?? 1}</td>
+                <td style="font-size:.85rem;">${Number(o.price ?? 0).toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €</td>
+                <td class="fw-bold" style="font-size:.9rem;">${Number(o.total_price ?? 0).toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €</td>
+                <td>${statusBadge(o.status || 'En attente')}</td>
+                <td style="font-size:.8rem;" class="text-muted pe-3">${new Date(o.created_at || Date.now()).toLocaleDateString('fr-FR', { day:'2-digit', month:'short', year:'numeric' })}</td>
+            </tr>`).join('');
+    } catch (err) {
+        document.getElementById('clientOrdersBody').innerHTML =
+            `<tr><td colspan="7" class="text-center py-4 text-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i>${err.message}</td></tr>`;
+    }
 }
 
 async function toggleUserBan(userId, pseudo, currentBanStatus) {

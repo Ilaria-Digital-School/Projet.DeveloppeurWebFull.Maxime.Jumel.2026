@@ -36,10 +36,6 @@
                         <i class="fa-solid fa-calendar"></i>
                         <span>Derniers 30 jours</span>
                     </button>
-                    <button class="btn btn-primary btn-sm d-flex align-items-center gap-2" style="background-color: #4f46e5; border-color: #4f46e5;" data-bs-toggle="modal" data-bs-target="#modalProjects">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>Nouveau projet</span>
-                    </button>
                 </div>
             </div>
 
@@ -243,9 +239,14 @@
                                                         <button class="btn btn-outline-primary btn-sm px-2 py-1" title="Voir et Répondre" data-bs-toggle="modal" data-bs-target="#modalAdminTicket-<%= ticket._id %>">
                                                             <i class="fa-solid fa-message" style="font-size: 0.75rem;"></i>
                                                         </button>
-                                                        <a href="/api/admin/tickets/<%= ticket.userId %>/<%= ticket._id %>/delete" data-confirm="Supprimer ce ticket ?" class="btn btn-outline-danger btn-sm px-2 py-1" title="Supprimer">
+                                                        <button type="button"
+                                                                class="btn btn-outline-danger btn-sm px-2 py-1"
+                                                                title="Supprimer"
+                                                                data-action="admin-ticket-delete"
+                                                                data-user-id="<%= ticket.userId %>"
+                                                                data-ticket-id="<%= ticket._id %>">
                                                             <i class="fa-solid fa-trash" style="font-size: 0.75rem;"></i>
-                                                        </a>
+                                                        </button>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -750,9 +751,36 @@
                         <div class="mb-3">
                             <label for="account-profile-pic" class="form-label fw-semibold">Photo de profil <span class="text-muted small fw-normal">(JPEG, PNG ou WebP, 5 Mo max)</span></label>
                             <input type="file" class="form-control" id="account-profile-pic" name="avatar" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                            <input type="hidden" name="removeAvatar" id="removeAvatarInput" value="0">
                             <div class="form-text">L'image est enregistrée dans votre compte et sera utilisée dans le dashboard.</div>
+                            <% if (user.avatar) { %>
+                            <button type="button" id="removeAvatarBtn" class="btn btn-link btn-sm text-danger p-0 mt-1 d-flex align-items-center gap-1">
+                                <i class="fa-solid fa-xmark"></i>
+                                <span>Supprimer la photo actuelle</span>
+                            </button>
+                            <% } %>
                         </div>
                     </div>
+
+                    <!-- RGPD -->
+                    <div class="mt-4 pt-3 border-top border-danger border-opacity-25">
+                        <p class="small fw-semibold text-danger mb-2"><i class="fa-solid fa-shield-halved me-1"></i>Vos données personnelles (RGPD)</p>
+                        <div class="d-flex flex-column flex-sm-row gap-2">
+                            <a href="/api/gdpr/export" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" download>
+                                <i class="fa-solid fa-file-arrow-down"></i>
+                                <span>Exporter mes données</span>
+                            </a>
+                            <button type="button" class="btn btn-outline-danger btn-sm d-flex align-items-center gap-2"
+                                data-bs-toggle="modal" data-bs-target="#modalGdprDelete" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-trash-can"></i>
+                                <span>Supprimer mon compte</span>
+                            </button>
+                        </div>
+                        <p class="text-muted mt-2 mb-0" style="font-size: 0.75rem;">
+                            Conformément au RGPD, vous pouvez télécharger l'intégralité de vos données ou demander leur suppression définitive.
+                        </p>
+                    </div>
+
                     <div class="modal-footer border-top bg-light">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
                         <button type="submit" class="btn btn-primary d-flex align-items-center gap-2" style="background-color: #4f46e5; border-color: #4f46e5;">
@@ -761,6 +789,44 @@
                         </button>
                     </div>
                 </form>
+            </div>
+        </div>
+     </div>
+
+     <!-- Modal RGPD — Suppression du compte -->
+     <div class="modal fade" id="modalGdprDelete" tabindex="-1" aria-labelledby="modalGdprDeleteLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow border-top border-danger border-3">
+                <div class="modal-header border-bottom bg-danger bg-opacity-10">
+                    <h5 class="modal-title fw-bold text-danger" id="modalGdprDeleteLabel">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i>Supprimer mon compte
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="alert alert-danger d-flex gap-2 align-items-start mb-4" role="alert">
+                        <i class="fa-solid fa-circle-exclamation mt-1 flex-shrink-0"></i>
+                        <div>
+                            <strong>Cette action est irréversible.</strong><br>
+                            Votre compte, vos commandes, vos tickets et toutes vos données personnelles seront définitivement supprimés.
+                        </div>
+                    </div>
+                    <div id="gdprDeleteError" class="alert alert-danger d-none" role="alert"></div>
+                    <div class="mb-3">
+                        <label for="gdprDeletePassword" class="form-label fw-semibold">
+                            Confirmez votre mot de passe pour continuer
+                        </label>
+                        <input type="password" class="form-control" id="gdprDeletePassword"
+                            placeholder="Votre mot de passe actuel" autocomplete="current-password">
+                    </div>
+                </div>
+                <div class="modal-footer border-top bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" id="gdprDeleteConfirmBtn" class="btn btn-danger d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span>Supprimer définitivement</span>
+                    </button>
+                </div>
             </div>
         </div>
      </div>
@@ -982,8 +1048,48 @@
         if (!file || !file.type.startsWith("image/")) return;
         const preview = document.querySelector("#modalAccountProfile img");
         if (preview) preview.src = URL.createObjectURL(file);
+        // Annuler la suppression si on choisit un nouveau fichier
+        const removeInput = document.getElementById("removeAvatarInput");
+        if (removeInput) removeInput.value = "0";
+        const removeBtn = document.getElementById("removeAvatarBtn");
+        if (removeBtn) removeBtn.classList.remove("d-none");
+      });
+
+      document.getElementById("removeAvatarBtn")?.addEventListener("click", () => {
+        // Marque la suppression de l'avatar
+        const removeInput = document.getElementById("removeAvatarInput");
+        if (removeInput) removeInput.value = "1";
+        // Réinitialise le champ fichier
+        const fileInput = document.getElementById("account-profile-pic");
+        if (fileInput) fileInput.value = "";
+        // Affiche l'avatar par défaut dans la prévisualisation
+        const preview = document.querySelector("#modalAccountProfile img");
+        if (preview) preview.src = "/images/avatar-default.svg";
+        // Cache le bouton supprimer
+        document.getElementById("removeAvatarBtn")?.classList.add("d-none");
       });
       document.addEventListener("click", async (event) => {
+        // Suppression ticket admin
+        const ticketDeleteBtn = event.target.closest('[data-action="admin-ticket-delete"]');
+        if (ticketDeleteBtn) {
+          if (!window.confirm("Supprimer ce ticket définitivement ?")) return;
+          const { userId, ticketId } = ticketDeleteBtn.dataset;
+          try {
+            const r = await fetch(`/api/admin/tickets/${userId}/${ticketId}/delete`, {
+              method: "POST",
+              headers: { Accept: "application/json", "Content-Type": "application/json" }
+            });
+            const d = await r.json();
+            if (r.ok && d.success) {
+              const row = ticketDeleteBtn.closest("tr");
+              row?.remove();
+            } else {
+              alert(d.message || "Impossible de supprimer le ticket.");
+            }
+          } catch { alert("Erreur réseau."); }
+          return;
+        }
+
         const button = event.target.closest("[data-delete-article]");
         if (!button || !window.confirm(`Supprimer l'article « ${button.dataset.articleName} » ?`)) return;
         button.disabled = true;
@@ -1004,6 +1110,52 @@
         if (trigger && !window.confirm(trigger.dataset.confirm)) {
           event.preventDefault();
         }
+      });
+
+      document.getElementById("gdprDeleteConfirmBtn")?.addEventListener("click", async () => {
+        const password = document.getElementById("gdprDeletePassword")?.value || "";
+        const errorEl = document.getElementById("gdprDeleteError");
+        const btn = document.getElementById("gdprDeleteConfirmBtn");
+
+        if (!password) {
+          errorEl.textContent = "Veuillez saisir votre mot de passe.";
+          errorEl.classList.remove("d-none");
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Suppression...';
+
+        try {
+          const response = await fetch("/api/gdpr/delete-account", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({ password })
+          });
+          const data = await response.json();
+
+          if (!response.ok || !data.success) {
+            errorEl.textContent = data.message || "Une erreur est survenue.";
+            errorEl.classList.remove("d-none");
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-trash-can"></i><span>Supprimer définitivement</span>';
+            return;
+          }
+
+          window.location.href = data.redirect || "/";
+        } catch (_) {
+          errorEl.textContent = "Erreur réseau. Veuillez réessayer.";
+          errorEl.classList.remove("d-none");
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-trash-can"></i><span>Supprimer définitivement</span>';
+        }
+      });
+
+      document.getElementById("modalGdprDelete")?.addEventListener("hidden.bs.modal", () => {
+        const pw = document.getElementById("gdprDeletePassword");
+        const err = document.getElementById("gdprDeleteError");
+        if (pw) pw.value = "";
+        if (err) err.classList.add("d-none");
       });
     </script>
     <%- include("partials/cookie-consent") %>

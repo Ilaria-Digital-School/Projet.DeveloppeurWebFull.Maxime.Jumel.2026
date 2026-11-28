@@ -7,7 +7,7 @@
             aria-controls="sidebarOffcanvas">
             <i class="fa-solid fa-bars text-white"></i>
         </button>
-        <span class="navbar-brand mb-0 h1 fs-5 fw-bold text-white">The BPT</span>
+        <span class="navbar-brand mb-0 h1 fs-5 fw-bold text-white">The Souflyhub.dev</span>
         <div style="width: 1.875rem;"></div> <!-- Spacer to align logo -->
     </div>
 
@@ -17,7 +17,7 @@
         <div class="d-flex flex-column h-100" style="background-color: #181a1bff;">
             <!-- Offcanvas header (visible on mobile only) -->
             <div class="offcanvas-header d-md-none p-4 pb-2 text-white">
-                <h2 class="offcanvas-title h5 fw-bold" id="sidebarOffcanvasLabel">The BPT</h2>
+                <h2 class="offcanvas-title h5 fw-bold" id="sidebarOffcanvasLabel">The Souflyhub.dev</h2>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
                     data-bs-target="#sidebarOffcanvas" aria-label="Close"></button>
             </div>
@@ -27,7 +27,7 @@
                     <!-- Desktop Logo -->
                     <div class="logo p-4 d-none d-md-flex align-items-center">
                         <i class="fa-solid fa-bars text-white fs-5"></i>
-                        <span class="text-white mx-2 fw-bold">The Souflyhub.fr</span>
+                        <span class="text-white mx-2 fw-bold">The Souflyhub.dev</span>
                     </div>
 
                     <!-- User Card -->
@@ -57,53 +57,59 @@
                                     </li>
                                     <% if (user && (user.role==='admin' || user.role==='developper' )) { %>
                                         <li class="nav-item mb-2">
-                                            <a href="/dashboard" class="nav-link text-white d-flex align-items-center gap-2"
+                                            <a href="/dashboard"
+                                                class="nav-link text-white d-flex align-items-center gap-2"
                                                 data-bs-toggle="modal" data-bs-target="#modalOrderList"><i
                                                     class="fa-solid fa-cart-shopping fa-fw"></i>Gestion des
                                                 commandes</a>
                                         </li>
                                         <li class="nav-item mb-2">
-                                            <a href="/dashboard" class="nav-link text-white d-flex align-items-center gap-2"
+                                            <a href="/dashboard"
+                                                class="nav-link text-white d-flex align-items-center gap-2"
                                                 data-bs-toggle="modal" data-bs-target="#modalUserList"><i
                                                     class="fa-solid fa-users fa-fw"></i>Gestion des utilisateurs</a>
                                         </li>
                                         <li class="nav-item mb-2">
-                                            <a href="/dashboard" class="nav-link text-white d-flex align-items-center gap-2"
+                                            <a href="/dashboard"
+                                                class="nav-link text-white d-flex align-items-center gap-2"
                                                 data-bs-toggle="modal" data-bs-target="#modalServiceList"><i
                                                     class="fa-solid fa-cubes fa-fw"></i>Gestion des services</a>
                                         </li>
                                         <li class="nav-item mb-2">
-                                            <a href="/dashboard" class="nav-link text-white d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modalServiceList"><i
+                                            <a href="/dashboard"
+                                                class="nav-link text-white d-flex align-items-center gap-2"
+                                                data-bs-toggle="modal" data-bs-target="#modalServiceList"><i
                                                     class="fa-solid fa-layer-group fa-fw"></i>Gestion des catégories</a>
                                         </li>
                                         <li class="nav-item mb-2">
-                                            <a href="/dashboard" class="nav-link text-white d-flex align-items-center gap-2"
+                                            <a href="/dashboard"
+                                                class="nav-link text-white d-flex align-items-center gap-2"
                                                 data-bs-toggle="modal" data-bs-target="#modalProjectList"
                                                 aria-controls="modalProjectList"><i
                                                     class="fa-solid fa-diagram-project fa-fw"></i>Gestion des
                                                 projets</a>
                                         </li>
                                         <li class="nav-item mb-2">
-                                            <a href="/dashboard" class="nav-link text-white d-flex align-items-center gap-2"
+                                            <a href="/dashboard"
+                                                class="nav-link text-white d-flex align-items-center gap-2"
                                                 data-bs-toggle="modal" data-bs-target="#modalArticleList">
                                                 <i class="fa-solid fa-newspaper fa-fw"></i>Gestion des Articles</a>
                                         </li>
                                         <% } else { %>
-                                            <li class="nav-item mb-2">
+                                            <li class="nav-item mb-2 p-2 mb-5">
 
-                                            <li><a class="dropdown-item d-flex align-items-center gap-2" href="/dashboard"><i
-                                                        class="fa-solid fa-cart-shopping fa-fw"></i>Mes commandes</a>
+                                            <li><a class="dropdown-item d-flex align-items-center gap-3 p-1"
+                                                    href="/dashboard"><i class="fa-solid fa-cart-shopping fa-fw"></i>Mes
+                                                    commandes</a>
                                             </li>
-                                            <li><a class="dropdown-item d-flex align-items-center gap-2" href="/dashboard"><i
-                                                        class="fa-solid fa-repeat fa-fw"></i>Mes abonnements</a></li>
-                                            <li><a class="dropdown-item d-flex align-items-center gap-2"
+
+                                            <li><a class="dropdown-item d-flex align-items-center gap-3 p-1"
                                                     href="/client/ticket"><i
                                                         class="fa-solid fa-headset fa-fw"></i>Support</a></li>
-                                            <li><a class="dropdown-item d-flex align-items-center gap-2" href="/dashboard"><i
-                                                        class="fa-solid fa-user fa-fw"></i>Mon Profil</a></li>
-                                            <li><a class="dropdown-item d-flex align-items-center gap-2" href="/dashboard"><i
-                                                        class="fa-solid fa-lock fa-fw"></i>Changer de mot de passe</a>
-                                            </li>
+                                            <li><a class="dropdown-item d-flex align-items-center gap-3 p-1"
+                                                    href="/dashboard"><i class="fa-solid fa-user fa-fw"></i>Mon
+                                                    Profil</a></li>
+
                                 </ul>
                                 </li>
                                 <% } %>
@@ -133,10 +139,10 @@
                         </a>
                         <ul class="dropdown-menu dropdown-menu-dark shadow border-secondary border-opacity-50 w-100"
                             aria-labelledby="profileDropdown">
-                            
+
                             <li>
-                                <a class="dropdown-item d-flex align-items-center py-2" href="/dashboard" data-bs-toggle="modal"
-                                    data-bs-target="#modalAccountProfile">
+                                <a class="dropdown-item d-flex align-items-center py-2" href="/dashboard"
+                                    data-bs-toggle="modal" data-bs-target="#modalAccountProfile">
                                     <i class="fa-solid fa-gear me-2 text-muted" style="width: 1rem;"></i>
                                     <span style="font-size: 0.85rem;">Profile Settings</span>
                                 </a>

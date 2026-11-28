@@ -14,6 +14,7 @@ const getTransporter = () => {
         secure: process.env.SMTP_SECURE === "true",
         family: Number(process.env.SMTP_FAMILY) || 4,
         auth: {
+            type: "LOGIN",
             user: process.env.SMTP_USER,
             pass: process.env.SMTP_PASSWORD
         },
@@ -82,7 +83,7 @@ const sendPasswordResetEmail = async ({ email, pseudo, token }) => {
     const resetUrl = `${process.env.APP_URL.replace(/\/$/, "")}/reset-password/${token}`;
 
     if (process.env.EMAIL_MODE === "console") {
-        console.log(`🔑 Réinitialisation du mot de passe pour ${email}: ${resetUrl}`);
+        console.log(` 🔑 Réinitialisation du mot de passe pour ${email}: ${resetUrl}`);
         return { mode: "console", resetUrl };
     }
 
@@ -104,6 +105,7 @@ const sendPasswordResetEmail = async ({ email, pseudo, token }) => {
 
     return { mode: "smtp", resetUrl };
 };
+
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]

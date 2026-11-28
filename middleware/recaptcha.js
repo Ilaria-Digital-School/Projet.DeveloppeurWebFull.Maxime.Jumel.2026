@@ -1,9 +1,15 @@
 const https = require("https");
 
-const getRecaptchaConfig = () => ({
-    siteKey: process.env.RECAPTCHA_SITE_KEY?.trim() || "",
-    secretKey: process.env.RECAPTCHA_SECRET_KEY?.trim() || ""
-});
+const isRecaptchaDisabled = () => process.env.NODE_ENV === "development";
+
+// En développement, le CAPTCHA est désactivé : clés vides => pas de script
+// côté client et vérification serveur ignorée.
+const getRecaptchaConfig = () => isRecaptchaDisabled()
+    ? { siteKey: "", secretKey: "" }
+    : {
+        siteKey: process.env.RECAPTCHA_SITE_KEY?.trim() || "",
+        secretKey: process.env.RECAPTCHA_SECRET_KEY?.trim() || ""
+    };
 
 const verifyRecaptcha = (action) => async (req, res, next) => {
     const { secretKey } = getRecaptchaConfig();
