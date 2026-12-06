@@ -25,11 +25,13 @@ services:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-soufly_root}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASS}
       MONGO_INITDB_DATABASE: souflydev
+      MONGO_APP_USER: ${MONGO_APP_USER:-soufly_app}
+      MONGO_APP_PASS: ${MONGO_APP_PASS}
     volumes:
       - mongodb_data:/data/db
       - ./mongo-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--username", "${MONGO_ROOT_USER:-soufly_root}", "--password", "${MONGO_ROOT_PASS}", "--eval", "db.adminCommand('ping').ok"]
+      test: ["CMD-SHELL", "mongosh --quiet -u $$MONGO_INITDB_ROOT_USERNAME -p $$MONGO_INITDB_ROOT_PASSWORD --authenticationDatabase admin --eval \"db.adminCommand('ping').ok\""]
       interval: 15s
       timeout: 10s
       retries: 5
