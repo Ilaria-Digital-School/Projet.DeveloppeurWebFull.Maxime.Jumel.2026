@@ -19,17 +19,18 @@ services:
       - uploads:/app/public/uploads
 
   mongodb:
-    image: mongo:8
+    image: mongo:7
     restart: unless-stopped
     environment:
       MONGO_INITDB_DATABASE: souflydev
     volumes:
       - mongodb_data:/data/db
     healthcheck:
-      test: ["CMD-SHELL", "mongosh --quiet --eval \"db.adminCommand('ping').ok\" localhost:27017/test"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping').ok"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
 
 volumes:
   mongodb_data:
