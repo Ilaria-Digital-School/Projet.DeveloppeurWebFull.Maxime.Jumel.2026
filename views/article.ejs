@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+  <%- include("partials/head", {
+    title: "Souflydev | " + article.title,
+    description: article.slogan || article.description.slice(0, 160),
+    canonical: "https://souflyhub.dev/blog/" + article._id,
+    image: article.image,
+    imageType: "image/jpeg",
+    language: "French"
+  }) %>
+  <body>
+    <%- include("partials/header", { active: "blog", variant: "light" }) %>
+    <main id="main-content">
+
+      <section class="container py-5" style="max-width: 780px;">
+
+        <nav aria-label="Fil d'Ariane" class="mb-4">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-dark">Accueil</a></li>
+            <li class="breadcrumb-item"><a href="/blog" class="text-decoration-none text-dark">Blog</a></li>
+            <li class="breadcrumb-item active" aria-current="page"><%= article.title %></li>
+          </ol>
+        </nav>
+
+        <div class="mb-3 d-flex align-items-center gap-3 flex-wrap">
+          <span class="badge text-bg-primary fs-6"><%= article.category?.name || article.category %></span>
+          <time class="text-muted small" datetime="<%= article.createdAt?.toISOString?.() || '' %>">
+            Publié le <%= article.date %>
+          </time>
+        </div>
+
+        <h1 class="display-5 fw-bold mb-2"><%= article.title %></h1>
+
+        <% if (article.slogan) { %>
+          <p class="lead text-muted mb-4"><%= article.slogan %></p>
+        <% } %>
+
+        <img src="<%= article.image %>"
+             alt="Illustration de l'article « <%= article.title %> »"
+             class="img-fluid rounded mb-5 w-100"
+             style="max-height: 26rem; object-fit: cover;">
+
+        <article class="fs-5 lh-lg" style="white-space: pre-line;">
+          <%= article.description %>
+        </article>
+
+        <hr class="my-5">
+
+        <a href="/blog" class="btn btn-outline-dark">
+          <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour au blog
+        </a>
+
+      </section>
+    </main>
+    <%- include("partials/footer") %>
+    <script src="/js/bootstrap.bundle.min.js"
+      integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+      crossorigin="anonymous"></script>
+    <%- include("partials/cookie-consent") %>
+  </body>
+</html>

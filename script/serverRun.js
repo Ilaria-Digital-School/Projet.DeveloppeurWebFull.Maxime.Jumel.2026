@@ -1,5 +1,6 @@
 const cookieParser = require("cookie-parser");
 const session = require("express-session");
+const MongoStore = require("connect-mongo");
 const express = require("express");
 const app = express();
 const config = require("../config");
@@ -56,10 +57,16 @@ const sessionMiddleware = session({
     secret: sessionSecret,
     resave: false,
     saveUninitialized: false,
+    store: process.env.NODE_ENV === "production"
+        ? MongoStore.create({
+            mongoUrl: process.env.MONGO_URL || process.env.MONGODB_URI,
+            ttl: 60 * 60,
+            touchAfter: 24 * 3600
+          })
+        : undefined,
     cookie: {
         maxAge: 60 * 60 * 1000,
         httpOnly: true,
-        // "auto" : Secure si la requête est en HTTPS, sinon le cookie serait rejeté en HTTP.
         secure: "auto",
         sameSite: "lax",
         path: "/"

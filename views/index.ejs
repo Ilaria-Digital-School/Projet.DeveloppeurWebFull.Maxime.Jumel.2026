@@ -6,14 +6,14 @@
   , canonical: "https://souflyhub.dev" , keywords: "Portfolio, Web and mobile application developer" }) %>
 
   <body>
-    <div class="container-fluid p-0 m-0">
+    <!-- <div class="container-fluid p-0 m-0">
       <div class="alert alert-info alert-dismissible fade show" role="alert">
         Le site est en cours de développement si vous renconter des erreur de développement, n'hésitez pas à me
         contacter.
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
       </div>
-    </div>
-    <header class="bg-dark" data-bs-theme="dark" role="banner">
+    </div> -->
+    <header class="bg-dark fixed-top" data-bs-theme="dark" role="banner">
       <!-- Navigation Bar -->
       <%- include("partials/header", { active: "home" , variant: "dark" }) %>
     </header>
@@ -32,7 +32,7 @@
                   We are digital agency that helps immersive and engaging user
                   experiences that
                 </p>
-                <a href="#cardsCarousel" class="hero-btn">View our works</a>
+                <a href="/portfolio" class="hero-btn">View our works</a>
               </div>
 
               <div class="col-md-6 hero-img-col"></div>
@@ -46,7 +46,7 @@
       <div class="bg-dark text-white d-flex flex-column flex-md-row justify-content-center gap-4 gap-md-5 mx-auto p-5">
         <span class="text-center">
           <p class="mb-1">27 Division St</p>
-          <p class="mb-1">77120 Coulommiers, France</p>
+          <p class="mb-1">77120 Seine et Marne, France</p>
         </span>
 
         <span class="text-center">
@@ -306,10 +306,10 @@
           <div
             class="d-flex flex-column flex-md-row align-items-center justify-content-center text-center gap-4 gap-md-5"
             style="max-width: 90%">
-            <h3 class="text-muted text-center">2019</h3>
+            <h3 class="text-muted text-center">2013 - 2019</h3>
             <div class="flex-column" style="max-width: 95%; gap: 20%">
               <h4 class="fw-bold text-center dark display-6">
-                Berlin Interactive Award
+                College Fernand Gregh 77120 6eme and 3eme
               </h4>
               <br>
               <p class="text-center font-weight-bold text-muted">
@@ -340,10 +340,10 @@
           </div>
 
           <!-- Articles Grid -->
-          <% if (articles && articles.length> 0) { %>
-            <div class="row g-4">
-              <% articles.forEach((article)=> { %>
-                <div class="col-12 col-md-6 col-lg-4">
+          <% if (articles && articles.length > 0) { %>
+            <div class="row g-4" id="articles-grid">
+              <% articles.forEach((article, index) => { %>
+                <div class="col-12 col-md-6 col-lg-4 article-card" data-index="<%= index %>" style="display:none;">
                   <div class="card h-100 border-0 shadow-sm rounded-4 position-relative overflow-hidden"
                     style="min-height: 20rem;">
 
@@ -352,11 +352,8 @@
                       class="card-img img-fluid w-100 h-100 position-absolute top-0 start-0" alt="<%= article.title %>">
 
                     <!-- Overlay -->
-                    <div class="card-body d-flex flex-column position-relative z-2 h-100 p-4 
+                    <div class="card-body d-flex flex-column position-relative z-2 h-100 p-4
                 bg-black bg-opacity-75 text-white justify-content-center">
-
-                      <!-- Slogan -->
-
 
                       <!-- Badges -->
                       <div class="d-flex gap-2 mb-3 flex-wrap">
@@ -375,8 +372,6 @@
                       <p class="card-text mb-4">
                         <%= article.slogan %>
                       </p>
-                      
-
 
                       <!-- Button -->
                       <a href="/blog" class="btn btn-outline-light align-self-start" data-bs-toggle="modal"
@@ -389,10 +384,19 @@
                     </div>
                   </div>
                 </div>
-                <% }); %>
+              <% }); %>
             </div>
 
-            <% } else { %>
+            <!-- Pagination -->
+            <nav class="mt-5 d-flex justify-content-center" aria-label="Articles pagination">
+              <ul class="pagination" id="articles-pagination"></ul>
+            </nav>
+
+            <script src="/js/articles-pagination.js" nonce="<%= locals.cspNonce || '' %>"></script>
+        
+            </script>
+
+          <% } else { %>
               <!-- Aucun article -->
               <div class="text-center">
                 <div class="alert alert-info" role="alert">
@@ -400,7 +404,7 @@
                   <p>Currently, there are no articles to display. Please check back later.</p>
                 </div>
               </div>
-              <% } %>
+          <% } %>
 
         </div>
       </section>
@@ -465,49 +469,8 @@
 
 
 
-      <!-- modal recource projet -->
-      <div class="modal fade" id="projectModal" tabindex="-1" aria-labelledby="projectModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h5 class="modal-title" id="projectModalLabel">Project Title</h5>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-              <img src="/images/img-random/pexels-william-fortunato-6140477.webp" alt="" class="img-fluid mb-3"
-                id="projectModalImage">
-              <p id="projectModalDescription">
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et
-                dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
-                ex ea commodo consequat.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-      <!-- modal article -->
-      <div class="modal fade" id="articleModal" tabindex="-1" aria-labelledby="articleModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-          <div class="modal-content">
-            <div class="modal-header">
-              <div>
-                <span class="badge text-bg-primary mb-2" id="articleModalCategory"></span>
-                <h2 class="modal-title h4 mb-0" id="articleModalLabel"></h2>
-              </div>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
-            </div>
-            <div class="modal-body">
-              <img src="" alt="" class="img-fluid rounded-3 mb-4 w-100" style="max-height: 26rem; object-fit: cover;"
-                id="articleModalImage">
-              <p id="articleModalDescription" class="fs-5 mb-4"></p>
-              <p class="text-muted mb-0">
-                <i class="bi bi-calendar3 me-2" aria-hidden="true"></i>
-                <span id="articleModalDate"></span>
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+    
+      
 
       <script src="/js/recherche.js"></script>
       <script src="/js/script.js"></script>

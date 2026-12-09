@@ -64,6 +64,10 @@ class NativeServer {
         // On initialise res.locals pour que les middlewares puissent y stocker des données.
         res.locals = {};
         if (this.guard) {
+            // express-rate-limit attend req.ip et req.app qu'Express attache normalement.
+            // La requête native (http.IncomingMessage) ne les a pas : on les injecte.
+            if (!req.app) req.app = this.expressApp;
+            if (!req.ip) req.ip = req.socket?.remoteAddress || '127.0.0.1';
             // Le limiteur n'appelle pas next() quand il refuse : on s'arrête à la fin de la réponse.
             const allowed = await new Promise((resolve) => {
                 res.once('close', () => resolve(false));

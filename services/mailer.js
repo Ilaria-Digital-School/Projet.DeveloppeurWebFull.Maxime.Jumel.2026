@@ -13,8 +13,8 @@ const getTransporter = () => {
         port: Number(process.env.SMTP_PORT) || 587,
         secure: process.env.SMTP_SECURE === "true",
         family: Number(process.env.SMTP_FAMILY) || 4,
+        authMethod: "LOGIN",
         auth: {
-            type: "LOGIN",
             user: process.env.SMTP_USER,
             pass: process.env.SMTP_PASSWORD
         },

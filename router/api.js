@@ -131,6 +131,19 @@ router.get("/blog", async (req, res) => {
     }
 });
 
+router.get("/blog/:id", async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id))
+        return res.status(404).render("404", { user: req.session?.user || null });
+    try {
+        const article = await Article.findById(req.params.id).populate("category", "name").lean();
+        if (!article) return res.status(404).render("404", { user: req.session?.user || null });
+        return res.render("article", { user: req.session?.user || null, article });
+    } catch (error) {
+        console.error("Erreur chargement article:", error);
+        return res.status(500).render("article", { user: req.session?.user || null, article: null });
+    }
+});
+
 router.get("/contact", (req, res) => {
     res.render("contact", {
         user: req.session?.user || null,
@@ -304,6 +317,20 @@ router.delete("/projects/:id", isAdmin, async (req, res) => {
 router.get("/page", (req, res) => {
     res.render("page", { user: req.session?.user || null });
 });
+
+router.get("/articles/:id", async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id))
+        return res.status(404).json({ success: false, message: "Article introuvable." });
+    try {
+        const article = await Article.findById(req.params.id).populate("category", "name").lean();
+        if (!article) return res.status(404).json({ success: false, message: "Article introuvable." });
+        return res.json({ success: true, article });
+    } catch (err) {
+        console.error("Erreur récupération article:", err);
+        return res.status(500).json({ success: false, message: "Erreur serveur." });
+    }
+});
+
 // ── Articles ──────────────────────────────────────────────────────────────
 router.post("/articles", isAdmin, upload.single("image"), async (req, res) => {
     // ─── Étape 1 : validation ──────────────────────────────────────────────
