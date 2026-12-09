@@ -5,7 +5,7 @@ const Project = require("../models/Project");
 test("Project : catégorie et tags ont des valeurs par défaut", () => {
     const project = new Project({ title: "t", description: "d" });
     assert.equal(project.validateSync(), undefined);
-    assert.equal(project.category, "");
+    assert.equal(project.category, null);
     assert.deepEqual([...project.tags], []);
 });
 

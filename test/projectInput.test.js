@@ -9,11 +9,11 @@ test("normalizeTags découpe, nettoie et dédoublonne", () => {
     assert.deepEqual(normalizeTags({ $ne: "" }), []);
 });
 
-test("parseProjectInput accepte un projet valide", () => {
-    const { value, error } = parseProjectInput({ title: " Site ", description: "Desc", category: "Web", tags: "a,b" });
+test("parseProjectInput accepte un projet sans catégorie", () => {
+    const { value, error } = parseProjectInput({ title: " Site ", description: "Desc", tags: "a,b" });
     assert.equal(error, undefined);
     assert.equal(value.title, "Site");
-    assert.equal(value.category, "Web");
+    assert.equal(value.category, null);
     assert.deepEqual(value.tags, ["a", "b"]);
 });
 
@@ -24,9 +24,9 @@ test("parseProjectInput refuse titre/description manquants ou trop longs", () =>
     assert.ok(parseProjectInput({ title: "x", description: "y".repeat(5001) }).error);
 });
 
-test("parseProjectInput refuse catégorie ou tags hors limites", () => {
+test("parseProjectInput refuse une catégorie invalide (non ObjectId)", () => {
     const base = { title: "t", description: "d" };
-    assert.ok(parseProjectInput({ ...base, category: "c".repeat(81) }).error);
+    assert.ok(parseProjectInput({ ...base, category: "pas-un-objectid" }).error);
     assert.ok(parseProjectInput({ ...base, tags: Array.from({ length: 11 }, (_, i) => `t${i}`) }).error);
     assert.ok(parseProjectInput({ ...base, tags: "x".repeat(41) }).error);
 });

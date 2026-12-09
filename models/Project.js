@@ -39,10 +39,9 @@ const projectSchema = new mongoose.Schema({
     default: ""
   },
   category: {
-    type: String,
-    trim: true,
-    maxlength: 80,
-    default: ""
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Category',
+    default: null
   },
   tags: {
     type: [{ type: String, trim: true, maxlength: 40 }],
@@ -56,6 +55,7 @@ const projectSchema = new mongoose.Schema({
 
 projectSchema.index({ createdAt: -1 });
 projectSchema.index({ category: 1, createdAt: -1 });
+projectSchema.index({ tags: 1, createdAt: -1 });
 
 // ✅ Vérifier si le modèle existe déjà
 module.exports = mongoose.models.Project || mongoose.model('Project', projectSchema);

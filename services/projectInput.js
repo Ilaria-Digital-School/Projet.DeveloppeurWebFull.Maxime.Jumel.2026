@@ -1,3 +1,5 @@
+const mongoose = require("mongoose");
+
 const MAX_TAGS = 10;
 const MAX_TAG_LENGTH = 40;
 
@@ -23,7 +25,7 @@ const parseProjectInput = (body = {}) => {
     const value = {
         title: text(body.title),
         description: text(body.description),
-        category: text(body.category),
+        category: text(body.category) || null,
         tags: normalizeTags(body.tags),
         projectType: text(body.projectType),
         client: text(body.client),
@@ -35,8 +37,8 @@ const parseProjectInput = (body = {}) => {
     if (!value.title || value.title.length > 160 || !value.description || value.description.length > 5000) {
         return { error: "Le titre et la description sont obligatoires." };
     }
-    if (value.category.length > 80) {
-        return { error: "La catégorie est trop longue (80 caractères max)." };
+    if (value.category !== null && !mongoose.isValidObjectId(value.category)) {
+        return { error: "La catégorie sélectionnée est invalide." };
     }
     if (value.tags.length > MAX_TAGS || value.tags.some((tag) => tag.length > MAX_TAG_LENGTH)) {
         return { error: `Maximum ${MAX_TAGS} tags de ${MAX_TAG_LENGTH} caractères.` };

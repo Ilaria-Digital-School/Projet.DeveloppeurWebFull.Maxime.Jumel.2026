@@ -192,19 +192,46 @@ router.post("/contact", async (req, res) => {
 
 router.get("/portfolio", async (req, res) => {
     try {
-        const projects = await Project.find().sort({ createdAt: -1 }).lean();
-        res.render("portfolio", { user: req.session?.user || null, projects });
+        const selectedCategory = typeof req.query.category === "string"
+            ? req.query.category.trim()
+            : "";
+        const selectedTag = typeof req.query.tag === "string"
+            ? req.query.tag.trim()
+            : "";
+
+        const categories = await Category.find().sort({ name: 1 }).lean();
+        const category = selectedCategory
+            ? categories.find(({ name }) => name.localeCompare(selectedCategory, "fr", { sensitivity: "base" }) === 0)
+            : null;
+
+        const filter = {};
+        if (category) filter.category = category._id;
+        if (selectedTag) filter.tags = selectedTag;
+
+        const projects = await Project.find(filter)
+            .populate("category", "name")
+            .sort({ createdAt: -1 })
+            .lean();
+
+        res.render("portfolio", {
+            user: req.session?.user || null,
+            projects,
+            categories,
+            selectedCategory,
+            selectedTag
+        });
     } catch (error) {
         console.error("Erreur chargement du portfolio:", error);
-        res.status(500).render("portfolio", { user: req.session?.user || null, projects: [], loadError: true });
+        res.status(500).render("portfolio", { user: req.session?.user || null, projects: [], categories: [], selectedCategory: "", selectedTag: "", loadError: true });
     }
 });
 
 router.get("/project", async (req, res) => {
     try {
-        const project = req.query.id
-            ? await Project.findById(req.query.id).lean()
-            : await Project.findOne().sort({ createdAt: -1 }).lean();
+        const query = req.query.id
+            ? Project.findById(req.query.id)
+            : Project.findOne().sort({ createdAt: -1 });
+        const project = await query.populate("category", "name").lean();
         if (!project) return res.status(404).render("project", { user: req.session?.user || null, project: null });
         res.render("project", { user: req.session?.user || null, project });
     } catch (error) {

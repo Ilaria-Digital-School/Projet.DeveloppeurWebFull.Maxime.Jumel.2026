@@ -14,7 +14,7 @@ class ContentEntity extends BaseEntity {
     get kind() {
         return 'content';
     }
-    get ImagePath() {
+    get imagePath() {
         return "";
     }
     isValid() {

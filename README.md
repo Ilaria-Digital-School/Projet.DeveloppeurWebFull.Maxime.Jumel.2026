@@ -67,6 +67,9 @@ Les donnees sont stockees dans MongoDB avec Mongoose.
 - ⚖️ Pages legales (mentions, confidentialite, cookies, CGV, CGU), bandeau cookies
   et consentement newsletter : voir [Conformite legale](#conformite-legale).
 - 🚦 Rate limiting, CSP avec nonce, HSTS en production et en-tetes HTTP de securite.
+- 📄 Page article detaillee accessible via `/articles/:id`.
+- 🔒 RGPD : export des donnees personnelles (`GET /api/gdpr/export`) et
+  suppression de compte (`POST /api/gdpr/delete-account`).
 
 ## Versions et stack
 
@@ -105,11 +108,9 @@ le badge ci-dessus et cette ligne de version.
 
 ```bash
 npm install
-copy .env.example .env
+cp .env.example .env   # Windows : copy .env.example .env
 npm run dev
 ```
-
-Sous macOS/Linux, remplacer `copy` par `cp`.
 
 Le serveur demarre par defaut sur `http://localhost:3000`. L'URL publique
 attendue en production est `https://souflyhub.dev`.
@@ -122,29 +123,37 @@ Commandes disponibles :
 npm run dev                 # developpement avec nodemon
 npm start                   # demarrage production
 npm run security:rate-limit # test du limiteur de requetes
-npm test                     # tests unitaires Node.js
+npm test                    # tests unitaires Node.js
+node script/rundb.js        # connexion rapide a MongoDB
 ```
 
 ## Configuration
 
-Les secrets ne doivent jamais etre commites. Exemple de configuration :
+Les secrets ne doivent jamais etre commites. Copiez `.env.example` et
+renseignez vos valeurs.
 
 ```env
 PORT=3000
 NODE_ENV=development
 APP_URL=https://souflyhub.dev
-MONGO_URL=mongodb://localhost:27017/souflydev
+
+# Compose local (service mongodb, sans authentification) :
+MONGO_URL=mongodb://mongodb:27017/souflydev
+# Developpement local (mongod sur la machine) :
+# MONGO_URL=mongodb://127.0.0.1:27017/souflydev
+
 JWT_SECRET=une-valeur-secrete-longue
 SESSION_SECRET=une-valeur-secrete-longue
 SESSION_COOKIE_NAME=soufly.sid
 SECURITY_CONTACT_EMAIL=security@example.com
 SUPPORT_EMAIL=contact@example.com
 
-# reCAPTCHA v3 invisible
-RECAPTCHA_SITE_KEY=cle-publique-recaptcha-v3
-RECAPTCHA_SECRET_KEY=cle-secrete-recaptcha-v3
+# reCAPTCHA v3 invisible (laisser vide pour desactiver en developpement)
+RECAPTCHA_SITE_KEY=
+RECAPTCHA_SECRET_KEY=
 
-EMAIL_MODE=smtp
+# EMAIL_MODE=console  affiche les emails dans le terminal (developpement)
+EMAIL_MODE=console
 SMTP_HOST=smtp.example.com
 SMTP_PORT=587
 SMTP_SECURE=false
@@ -562,7 +571,14 @@ Le site applique le RGPD, la LCEN et les regles CNIL sur les cookies.
 
 ## Docker et reverse proxy
 
+Le compose demarre l'application et un conteneur MongoDB local (sans
+authentification reseau). Le service MongoDB n'expose pas le port 27017 vers
+l'exterieur ; il est uniquement accessible depuis le service `app` sur le
+reseau interne Docker.
+
 ```bash
+cp .env.example .env   # Windows : copy .env.example .env
+# Ajustez MONGO_URL=mongodb://mongodb:27017/souflydev dans .env
 docker compose up -d --build
 docker compose logs -f app
 docker compose down
@@ -587,9 +603,10 @@ l'adresse IP d'origine derriere le proxy.
 ## Tests
 
 Les tests automatisés sont exécutés avec `npm test` (entités métier, validation
-des projets et service d'email). Le script de sécurité complète cette
-vérification avec le rate limiting. Les scénarios d'authentification et de
-contrôle des rôles restent à exécuter sur l'environnement MongoDB de recette.
+des projets, routes GDPR, fabrique CRUD admin et service d'email). Le script de
+sécurité complète cette vérification avec le rate limiting. Les scénarios
+d'authentification et de contrôle des rôles restent à exécuter sur
+l'environnement MongoDB de recette.
 
 Le test fourni du rate limiting envoie uniquement des requetes fictives et reste
 limite :
@@ -607,7 +624,9 @@ Avant une mise en production, verifier manuellement :
 4. acces d'un compte `user` a une route admin ;
 5. bannissement puis invalidation immediate de la session ;
 6. upload d'un type de fichier non autorise ;
-7. apparition de l'activite dans le dashboard admin.
+7. apparition de l'activite dans le dashboard admin ;
+8. export RGPD (`GET /api/gdpr/export`) et suppression de compte
+   (`POST /api/gdpr/delete-account`).
 
 ## Depannage
 
