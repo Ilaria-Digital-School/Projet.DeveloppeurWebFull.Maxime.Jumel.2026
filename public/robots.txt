@@ -10,5 +10,7 @@ Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /verify-email
+Disallow: /unsubscribe
+Disallow: /logout
 
 Sitemap: https://souflyhub.dev/sitemap.xml

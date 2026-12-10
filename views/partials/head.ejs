@@ -30,6 +30,7 @@
   const fontAwesome = locals.fontAwesome === true;
   const vendor = locals.vendor !== false;
   const extra = locals.extra || "";
+  const noindex = locals.noindex === true;
 
   const ogUrl = canonical;
   const siteName = "Souflydev";
@@ -76,7 +77,7 @@
   <meta name="keywords" content="<%= keywords %>">
   <% } %>
   <meta name="author" content="<%= author %>">
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content="<%= noindex ? 'noindex, nofollow' : 'index, follow' %>">
   <meta http-equiv="content-language" content="fr">
   <meta name="language" content="<%= language %>">
   <meta name="rating" content="general">
