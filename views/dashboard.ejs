@@ -168,11 +168,16 @@
                 
                 <div class="col-12 col-xl-4">
                     <div class="card border-0 shadow-sm p-4 h-100" style="border-radius: 0.75rem;">
-                        <h2 class="h5 fw-bold text-dark mb-4">Activité Récente</h2>
-                        <div class="position-relative ps-4 border-start border-light border-2" style="border-left-style: dashed !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h5 fw-bold text-dark mb-0">Activité Récente</h2>
+                            <button id="clearActivityLogs" class="btn btn-sm btn-outline-secondary" style="font-size:0.75rem;" title="Effacer les logs">
+                                <i class="bi bi-trash me-1"></i>Effacer
+                            </button>
+                        </div>
+                        <div id="activityLogsList" class="position-relative ps-4 border-start border-light border-2" style="border-left-style: dashed !important; max-height: 16rem; overflow-y: auto;">
                             <% if (activityLogs && activityLogs.length > 0) { %>
-                                <% activityLogs.forEach((activity, index) => { %>
-                                    <div class="mb-4 position-relative">
+                                <% activityLogs.slice(0, 4).forEach((activity, index) => { %>
+                                    <div class="mb-4 position-relative activity-log-item">
                                         <span class="position-absolute start-0 top-0 translate-middle <%= activity.type === 'security' || activity.type === 'auth' ? 'bg-warning' : 'bg-primary' %> rounded-circle" style="width: 0.625rem; height: 0.625rem; margin-left: -1.0625rem; margin-top: 0.375rem;"></span>
                                         <small class="text-muted d-block" style="font-size: 0.75rem;">
                                             <%= new Date(activity.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) %> -
@@ -182,10 +187,51 @@
                                         <p class="text-muted mb-0" style="font-size: 0.8rem;"><%= activity.description %></p>
                                     </div>
                                 <% }); %>
+                                <% if (activityLogs.length > 4) { %>
+                                    <button id="showMoreLogs" class="btn btn-sm btn-link p-0 text-decoration-none" style="font-size:0.8rem;">
+                                        Voir les <%= activityLogs.length - 4 %> autres →
+                                    </button>
+                                    <div id="extraLogs" style="display:none;">
+                                        <% activityLogs.slice(4).forEach((activity) => { %>
+                                            <div class="mb-4 position-relative activity-log-item">
+                                                <span class="position-absolute start-0 top-0 translate-middle <%= activity.type === 'security' || activity.type === 'auth' ? 'bg-warning' : 'bg-primary' %> rounded-circle" style="width: 0.625rem; height: 0.625rem; margin-left: -1.0625rem; margin-top: 0.375rem;"></span>
+                                                <small class="text-muted d-block" style="font-size: 0.75rem;">
+                                                    <%= new Date(activity.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) %> -
+                                                    <%= new Date(activity.createdAt).toLocaleDateString('fr-FR') %>
+                                                </small>
+                                                <span class="fw-semibold text-dark" style="font-size: 0.85rem;"><%= activity.action %></span>
+                                                <p class="text-muted mb-0" style="font-size: 0.8rem;"><%= activity.description %></p>
+                                            </div>
+                                        <% }); %>
+                                    </div>
+                                <% } %>
                             <% } else { %>
-                                <p class="text-muted mb-0" style="font-size: 0.85rem;">Aucune activité enregistrée.</p>
+                                <p id="noLogsMsg" class="text-muted mb-0" style="font-size: 0.85rem;">Aucune activité enregistrée.</p>
                             <% } %>
                         </div>
+                        <script>
+                            document.getElementById('clearActivityLogs')?.addEventListener('click', function() {
+                                document.querySelectorAll('.activity-log-item').forEach(el => el.remove());
+                                document.getElementById('showMoreLogs')?.remove();
+                                document.getElementById('extraLogs')?.remove();
+                                const list = document.getElementById('activityLogsList');
+                                if (list && !list.querySelector('.activity-log-item')) {
+                                    const msg = document.createElement('p');
+                                    msg.className = 'text-muted mb-0';
+                                    msg.style.fontSize = '0.85rem';
+                                    msg.textContent = 'Aucune activité enregistrée.';
+                                    list.appendChild(msg);
+                                }
+                                this.disabled = true;
+                            });
+                            document.getElementById('showMoreLogs')?.addEventListener('click', function() {
+                                const extra = document.getElementById('extraLogs');
+                                if (extra) {
+                                    extra.style.display = extra.style.display === 'none' ? 'block' : 'none';
+                                    this.textContent = extra.style.display === 'none' ? 'Voir les autres →' : 'Réduire ↑';
+                                }
+                            });
+                        </script>
                     </div>
                 </div>
             </div>
