@@ -153,7 +153,7 @@ app.use((err, req, res, next) => {
 // ──────────────────────────────────────────────
 // Démarrage du serveur
 // ──────────────────────────────────────────────
-scriptRun(port);
+const server = scriptRun(port);
 
 if (process.env.NODE_ENV === "development") {
     console.log("🟡 Mode développement activé");
@@ -164,3 +164,33 @@ if (process.env.NODE_ENV === "development") {
     console.log("📡 Port :", port);
     console.log("🗄️  Database :", db.readyState === 1 ? "MongoDB connecté" : "MongoDB en attente");
 }
+
+// ──────────────────────────────────────────────
+// Arrêt propre (SIGTERM envoyé par Docker / systemd, SIGINT par Ctrl+C)
+// ──────────────────────────────────────────────
+const gracefulShutdown = (signal) => {
+    console.log(`\n${signal} reçu — arrêt propre en cours…`);
+
+    // 1. Ne plus accepter de nouvelles connexions
+    server.close(() => {
+        console.log("HTTP server fermé.");
+
+        // 2. Fermer la connexion MongoDB
+        db.close().then(() => {
+            console.log("MongoDB déconnecté proprement.");
+            process.exit(0);
+        }).catch((err) => {
+            console.error("Erreur fermeture MongoDB :", err.message);
+            process.exit(1);
+        });
+    });
+
+    // Forcer la sortie si le serveur ne se ferme pas dans les 8 secondes
+    setTimeout(() => {
+        console.error("Timeout arrêt propre — sortie forcée.");
+        process.exit(1);
+    }, 8000).unref();
+};
+
+process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
+process.on("SIGINT",  () => gracefulShutdown("SIGINT"));

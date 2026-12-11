@@ -176,6 +176,7 @@ nav ul li a.links,
   transition:
     color 0.2s ease,
     background 0.2s ease;
+  border: 0.0625rem solid rgba(255, 255, 255, 0.07);
 }
 
 .nav-links .nav-item:hover {
@@ -234,6 +235,12 @@ nav ul li a.links,
   background: #ffffff;
   border-radius: 0.125rem;
   transition: all 0.3s ease;
+}
+
+.hero-text-col {
+  position: relative;
+  z-index: 10;
+  max-width: 31.25rem;
 }
 
 .hero-content {
@@ -791,14 +798,15 @@ html {
     flex-direction: column;
   }
 
+  /* Image en haut, texte en bas */
   .hero-overflow-img {
     order: 1;
     position: relative;
     top: 0;
     display: block;
     margin: 0 auto;
-    width: 90%;
-    max-width: 28.125rem;
+    width: 85%;
+    max-width: 22rem;
     height: auto;
   }
 
@@ -808,8 +816,34 @@ html {
   }
 
   .hero-content .container {
-    padding-top: 2.5rem;
-    padding-bottom: 1.875rem;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+
+  /* Colonne texte : pleine largeur, centrée */
+  .hero-text-col {
+    max-width: 100%;
+    text-align: center;
+  }
+
+  .hero-content h1 {
+    font-size: 1.75rem;
+    line-height: 1.25;
+  }
+
+  .hero-content p {
+    font-size: 0.95rem;
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 28rem;
+  }
+
+  /* Bouton centré */
+  .hero-btn {
+    display: block;
+    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
   }
 }
 

@@ -1351,7 +1351,7 @@ router.post("/api/orders/:orderId/delete", isAdmin, async (req, res) => {
     }
 });
 
-router.post("/profile/update/:id", isClient, upload.single("avatar"), async (req, res) => {
+router.post("/profile/update/:id", isAuthenticated, upload.single("avatar"), async (req, res) => {
     try {
         const sessionUser = req.session.user;
         const targetId = String(req.params.id || sessionUser.id);
@@ -1424,9 +1424,9 @@ router.post("/profile/update/:id", isClient, upload.single("avatar"), async (req
         return res.status(500).json({ message: `Erreur: ${error.message || "Erreur serveur"}`, errcode: 500, success: false });
     }
 });
-router.get("/dashboard", isClient, async (req, res) => {
+router.get("/dashboard", isAuthenticated, async (req, res) => {
     try {
-        // La session a ete resynchronisee avec la base par isClient.
+        // La session a ete resynchronisee avec la base par isAuthenticated.
         const user = req.session.user;
         let tickets = [];
         let quotes = [];

@@ -26,11 +26,11 @@
           style="background: rgba(10, 10, 10, 0.92); backdrop-filter: blur(0.625rem)">
           <div class="container">
             <div class="row align-items-center">
-              <div class="col-md-6" style="z-index: 10; max-width: 31.25rem">
+              <div class="col-12 col-md-5 hero-text-col">
                 <h1>Web Development & Digital Solutions <span>Crafted for Business Growth</span></h1>
                 <p>
-                  We are digital agency that helps immersive and engaging user
-                  experiences that
+                  We are a digital agency that crafts immersive and engaging
+                  web experiences built for business growth.
                 </p>
                 <a href="/portfolio" class="hero-btn">View our works</a>
               </div>
@@ -374,7 +374,7 @@
                       </p>
 
                       <!-- Button -->
-                      <a href="/blog" class="btn btn-outline-light align-self-start" data-bs-toggle="modal"
+                      <a href="/blog/<%= article._id %>" class="btn btn-outline-light align-self-start" data-bs-toggle="modal"
                         data-bs-target="#articleModal" data-article-title="<%= article.title %>"
                         data-article-image="<%= article.image %>" data-article-description="<%= article.description %>"
                         data-article-category="<%= article.category?.name || article.category %>"
@@ -472,6 +472,37 @@
     
       
 
+      <!-- Modal article -->
+      <div class="modal fade" id="articleModal" tabindex="-1" aria-labelledby="articleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+          <div class="modal-content border-0 rounded-4 overflow-hidden">
+
+            <div class="modal-header border-0 p-0 position-relative" style="min-height:16rem;">
+              <img id="articleModalImage" src="" alt="" class="w-100 h-100 position-absolute top-0 start-0 object-fit-cover" style="z-index:0;">
+              <div class="position-absolute top-0 start-0 w-100 h-100" style="background:rgba(0,0,0,.55);z-index:1;"></div>
+              <div class="position-relative z-2 p-4 w-100 d-flex flex-column gap-2">
+                <div class="d-flex gap-2 flex-wrap">
+                  <span id="articleModalCategory" class="badge bg-secondary fs-6"></span>
+                  <span id="articleModalDate" class="badge bg-dark text-white-50 fs-6"></span>
+                </div>
+                <h2 class="modal-title h4 fw-bold text-white mb-0" id="articleModalLabel"></h2>
+              </div>
+              <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" style="z-index:3;" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+
+            <div class="modal-body px-4 py-3">
+              <p id="articleModalDescription" class="text-muted mb-0"></p>
+            </div>
+
+            <div class="modal-footer border-0 justify-content-between px-4 pb-4 pt-0">
+              <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Fermer</button>
+              <a id="articleModalLink" href="#" class="btn btn-dark rounded-pill px-4">Lire l'article &rarr;</a>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
       <script src="/js/recherche.js"></script>
       <script src="/js/script.js"></script>
       <script src="/js/bootstrap.bundle.min.js"
@@ -485,9 +516,10 @@
 
           const title = trigger.dataset.articleTitle || "Article";
           const image = trigger.dataset.articleImage || "";
-          
+          const description = trigger.dataset.articleDescription || "";
           const category = trigger.dataset.articleCategory || "";
           const rawDate = trigger.dataset.articleDate || "";
+          const href = trigger.getAttribute("href") || "#";
           const parsedDate = rawDate ? new Date(rawDate) : null;
           const date = parsedDate && !Number.isNaN(parsedDate.getTime())
             ? parsedDate.toLocaleDateString("fr-FR", { dateStyle: "long" })
@@ -496,9 +528,10 @@
           document.getElementById("articleModalLabel").textContent = title;
           document.getElementById("articleModalImage").src = image;
           document.getElementById("articleModalImage").alt = `Illustration de l'article « ${title} »`;
-          
+          document.getElementById("articleModalDescription").textContent = description;
           document.getElementById("articleModalCategory").textContent = category;
           document.getElementById("articleModalDate").textContent = date ? `Publié le ${date}` : "";
+          document.getElementById("articleModalLink").href = href;
         });
       </script>
       <%- include("partials/cookie-consent") %>

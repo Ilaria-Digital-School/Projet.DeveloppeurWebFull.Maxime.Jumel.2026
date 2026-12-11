@@ -9,34 +9,31 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      MONGO_URL: mongodb://soufly_app:14481931228c745ccc421b2c9112cd10@mongodb:27017/souflydev?authSource=admin
+      # MONGO_URL est lu depuis .env (base externe — Atlas ou mongod local)
     ports:
       - "3000:3000"
-    depends_on:
-      mongodb:
-        condition: service_healthy
     volumes:
       - uploads:/app/public/uploads
 
-  mongodb:
-    image: mongo:7
-    restart: unless-stopped
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: soufly_root
-      MONGO_INITDB_ROOT_PASSWORD: ace605a04b96337139d30989bac25349
-      MONGO_INITDB_DATABASE: souflydev
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongodb_data:/data/db
-      - ./mongo-init:/docker-entrypoint-initdb.d:ro
-    healthcheck:
-      test: ["CMD", "mongosh", "-u", "soufly_root", "-p", "ace605a04b96337139d30989bac25349", "--authenticationDatabase", "admin", "--eval", "db.adminCommand('ping').ok"]
-      interval: 15s
-      timeout: 10s
-      retries: 5
-      start_period: 20s
+  # mongodb:
+  #   image: mongo:7
+  #   restart: unless-stopped
+  #   environment:
+  #     MONGO_INITDB_ROOT_USERNAME: soufly_root
+  #     MONGO_INITDB_ROOT_PASSWORD: ace605a04b96337139d30989bac25349
+  #     MONGO_INITDB_DATABASE: souflydev
+  #   ports:
+  #     - "27017:27017"
+  #   volumes:
+  #     - mongodb_data:/data/db
+  #     - ./mongo-init:/docker-entrypoint-initdb.d:ro
+  #   healthcheck:
+  #     test: ["CMD", "mongosh", "-u", "soufly_root", "-p", "ace605a04b96337139d30989bac25349", "--authenticationDatabase", "admin", "--eval", "db.adminCommand('ping').ok"]
+  #     interval: 15s
+  #     timeout: 10s
+  #     retries: 5
+  #     start_period: 20s
 
 volumes:
-  mongodb_data:
+  # mongodb_data:
   uploads:

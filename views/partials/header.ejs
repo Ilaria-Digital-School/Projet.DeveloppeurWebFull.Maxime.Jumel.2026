@@ -45,7 +45,7 @@
         <% navItems.forEach((item) => { %>
           <li class="nav-item">
             <% if (item.key === active) { %>
-              <a class="<%= activeClass %>" aria-current="page" href="<%= item.href %>"><%= item.label %></a>
+              <a class="<%= activeClass %> border-1" aria-current="page" href="<%= item.href %>"><%= item.label %></a>
             <% } else { %>
               <a class="<%= inactiveClass %>" href="<%= item.href %>"><%= item.label %></a>
             <% } %>
@@ -55,7 +55,7 @@
       <ul class="navbar-nav">
         <li class="nav-item">
           <% if (isDark) { %>
-            <a class="nav-link fw-bold text-white-50" href="/blog">
+            <a class="nav-link fw-bold text-white-50  rounded" href="/blog">
               <i class="bi bi-search bg-dark" aria-hidden="true"></i>
               <span class="visually-hidden">Rechercher</span>
             </a>
