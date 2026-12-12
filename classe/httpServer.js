@@ -67,7 +67,10 @@ class NativeServer {
             // express-rate-limit attend req.ip et req.app qu'Express attache normalement.
             // La requête native (http.IncomingMessage) ne les a pas : on les injecte.
             if (!req.app) req.app = this.expressApp;
-            if (!req.ip) req.ip = req.socket?.remoteAddress || '127.0.0.1';
+            if (!req.ip) {
+                const forwarded = req.headers['x-forwarded-for'];
+                req.ip = (forwarded ? forwarded.split(',')[0].trim() : req.socket?.remoteAddress) || '127.0.0.1';
+            }
             // Le limiteur n'appelle pas next() quand il refuse : on s'arrête à la fin de la réponse.
             const allowed = await new Promise((resolve) => {
                 res.once('close', () => resolve(false));

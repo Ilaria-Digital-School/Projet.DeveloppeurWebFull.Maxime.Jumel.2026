@@ -102,9 +102,9 @@ const scriptRun = (portToUse = port) => {
     // Serveur http natif en façade : route "/" écrite à la main, le reste via Express.
     // La route native contourne les limiteurs Express (app.js) : elle a donc le sien,
     // avec un handler qui répond en http pur (pas de res.status / res.json).
-    const guard = process.env.NODE_ENV === "development" ? null : require("express-rate-limit")({
+    const guard = process.env.NODE_ENV === "development" ? null : require("express-rate-limit").rateLimit({
         windowMs: 15 * 60 * 1000,
-        max: 100,
+        max: 300,
         standardHeaders: true,
         legacyHeaders: false,
         handler: (req, res) => {

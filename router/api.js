@@ -553,7 +553,10 @@ router.post("/register", verifyRecaptcha("register"), async (req, res) => {
             status: "inactive",
             emailVerified: false,
             emailVerificationToken: crypto.createHash("sha256").update(verificationToken).digest("hex"),
-            emailVerificationExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
+            emailVerificationExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+            orders: [],
+            quoteRequests: [],
+            ticketClient: []
         });
 
         try {
@@ -1532,8 +1535,9 @@ router.get("/dashboard", isAuthenticated, async (req, res) => {
             tickets,
             quotes,
             categories: await loadServiceCatalogue(),
-            articles
-            , projects,
+            projectCategories: await Category.find().sort({ name: 1 }).lean(),
+            articles,
+            projects,
             activityLogs
         });
     } catch (error) {

@@ -23,17 +23,17 @@ if (
 const { app, port, scriptRun } = require("./script/serverRun");
 const apiRouter = require("./router/api");
 const db = require("./script/rundb");
-const rateLimit = require("express-rate-limit");
+const { rateLimit } = require("express-rate-limit");
 const isRateLimitEnabled = process.env.NODE_ENV !== "development";
 
 // ──────────────────────────────────────────────
 // Rate Limiting
 // ──────────────────────────────────────────────
 
-// Limiteur global : 100 requêtes / 15 min par IP
+// Limiteur global : 300 requêtes / 15 min par IP (navigation normale)
 const globalLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 100,
+    max: 300,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -43,10 +43,10 @@ const globalLimiter = rateLimit({
     }
 });
 
-// Limiteur strict pour les routes d'authentification : 10 tentatives / 15 min
+// Limiteur auth : 20 tentatives / 15 min (connexion + inscription)
 const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 10,
+    max: 20,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -56,8 +56,7 @@ const authLimiter = rateLimit({
     }
 });
 
-// Réinitialisation de mot de passe : 5 envois / heure pour éviter
-// d'utiliser la route comme relais d'envoi de spam.
+// Réinitialisation de mot de passe : 5 envois / heure
 const passwordResetLimiter = rateLimit({
     windowMs: 60 * 60 * 1000,
     max: 5,

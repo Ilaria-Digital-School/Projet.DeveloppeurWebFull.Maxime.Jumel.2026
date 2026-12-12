@@ -1,99 +1,192 @@
 <div class="modal fade" id="modalProjectAdmin" tabindex="-1" aria-labelledby="modalProjectAdminLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content border-0 shadow">
-            <div class="modal-header">
-                <h2 class="modal-title h5" id="modalProjectAdminLabel">Créer un contenu portfolio</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+
+            <!-- Header -->
+            <div class="modal-header border-0 bg-dark text-white px-4 py-3">
+                <div>
+                    <h2 class="modal-title h5 fw-bold mb-0" id="modalProjectAdminLabel">Créer un projet portfolio</h2>
+                    <p class="text-white-50 small mb-0" id="projectModalSubtitle">Remplissez les informations du projet</p>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
             </div>
-            <form id="projectAdminForm" action="/projects" method="POST" enctype="multipart/form-data">
-                <div class="modal-body">
-                    <div id="projectFormAlert" class="alert d-none" role="alert"></div>
-                    <div class="mb-3">
-                        <label for="project-admin-title" class="form-label">Titre</label>
-                        <input id="project-admin-title" name="title" class="form-control" maxlength="160" required>
+
+            <form id="projectAdminForm" novalidate>
+                <div class="modal-body p-4">
+                    <div id="projectFormAlert" class="alert d-none mb-3" role="alert"></div>
+
+                    <!-- Titre + Description -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-12">
+                            <label for="project-admin-title" class="form-label fw-semibold">Titre <span class="text-danger">*</span></label>
+                            <input id="project-admin-title" name="title" class="form-control form-control-lg" maxlength="160" placeholder="Ex : Refonte site e-commerce" required>
+                        </div>
+                        <div class="col-12">
+                            <label for="project-admin-description" class="form-label fw-semibold">Description <span class="text-danger">*</span></label>
+                            <textarea id="project-admin-description" name="description" class="form-control" rows="4" maxlength="5000" placeholder="Décrivez le projet en détail…" required></textarea>
+                            <div class="form-text text-end"><span id="descCount">0</span> / 5000</div>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label for="project-admin-description" class="form-label">Description</label>
-                        <textarea id="project-admin-description" name="description" class="form-control" rows="5" maxlength="5000" required></textarea>
-                    </div>
-                    <div class="row g-3">
+
+                    <hr class="my-3">
+
+                    <!-- Catégorie + Tags -->
+                    <div class="row g-3 mb-3">
                         <div class="col-md-6">
-                            <label class="form-label" for="project-admin-category">Catégorie</label>
+                            <label class="form-label fw-semibold" for="project-admin-category">Catégorie</label>
                             <select id="project-admin-category" name="category" class="form-select">
-                                <option value="">Aucune catégorie</option>
-                                <% (typeof categories !== 'undefined' ? categories : []).forEach((category) => { %>
-                                    <option value="<%= category.name %>"><%= category.name %></option>
+                                <option value="">— Aucune catégorie —</option>
+                                <% (typeof projectCategories !== 'undefined' ? projectCategories : []).forEach((cat) => { %>
+                                    <option value="<%= cat._id %>"><%= cat.name %></option>
                                 <% }) %>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label" for="project-admin-tags">Tags <span class="text-muted small">(séparés par des virgules, 10 max)</span></label>
+                            <label class="form-label fw-semibold" for="project-admin-tags">Tags <span class="text-muted fw-normal small">(virgule, 10 max)</span></label>
                             <input id="project-admin-tags" name="tags" class="form-control" placeholder="react, node, seo">
                         </div>
-                        <div class="col-md-6"><label class="form-label" for="project-admin-type">Type</label><input id="project-admin-type" name="projectType" class="form-control"></div>
-                        <div class="col-md-6"><label class="form-label" for="project-admin-client">Client</label><input id="project-admin-client" name="client" class="form-control"></div>
-                        <div class="col-md-6"><label class="form-label" for="project-admin-location">Lieu</label><input id="project-admin-location" name="location" class="form-control"></div>
-                        <div class="col-md-6"><label class="form-label" for="project-admin-budget">Budget</label><input id="project-admin-budget" name="budget" class="form-control"></div>
-                        <div class="col-md-6"><label class="form-label" for="project-admin-duration">Durée</label><input id="project-admin-duration" name="duration" class="form-control"></div>
-                        <div class="col-md-6"><label class="form-label" for="project-admin-image">Image <span class="text-muted small" id="projectImageHint"></span></label><input id="project-admin-image" name="image" type="file" class="form-control" accept="image/jpeg,image/png,image/webp"></div>
                     </div>
-                    <div class="mt-3">
-                        <label for="project-admin-result" class="form-label">Résultat final</label>
-                        <textarea id="project-admin-result" name="result" class="form-control" rows="3" maxlength="3000"></textarea>
+
+                    <!-- Type + Client + Lieu -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold" for="project-admin-type">Type de projet</label>
+                            <input id="project-admin-type" name="projectType" class="form-control" placeholder="Site vitrine, App, etc.">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold" for="project-admin-client">Client</label>
+                            <input id="project-admin-client" name="client" class="form-control" placeholder="Nom du client">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold" for="project-admin-location">Lieu</label>
+                            <input id="project-admin-location" name="location" class="form-control" placeholder="Paris, Remote…">
+                        </div>
+                    </div>
+
+                    <!-- Budget + Durée + Image -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold" for="project-admin-budget">Budget</label>
+                            <input id="project-admin-budget" name="budget" class="form-control" placeholder="Ex : 3 000 €">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold" for="project-admin-duration">Durée</label>
+                            <input id="project-admin-duration" name="duration" class="form-control" placeholder="Ex : 3 semaines">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold" for="project-admin-image">
+                                Image
+                                <span class="text-muted fw-normal small" id="projectImageHint"></span>
+                            </label>
+                            <input id="project-admin-image" name="image" type="file" class="form-control" accept="image/jpeg,image/png,image/webp">
+                            <div class="form-text">JPEG, PNG ou WebP — 5 Mo max</div>
+                        </div>
+                    </div>
+
+                    <!-- Résultat -->
+                    <div class="mb-1">
+                        <label for="project-admin-result" class="form-label fw-semibold">Résultat final</label>
+                        <textarea id="project-admin-result" name="result" class="form-control" rows="3" maxlength="3000" placeholder="Ce qu'a apporté le projet…"></textarea>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-                    <button type="submit" class="btn btn-primary" id="projectAdminSubmit">Créer le contenu</button>
+
+                <!-- Footer -->
+                <div class="modal-footer border-0 bg-light px-4 py-3 d-flex justify-content-between align-items-center">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-dark rounded-pill px-4" id="projectAdminSubmit">
+                        <span id="projectSubmitText">Créer le projet</span>
+                        <span id="projectSubmitSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                    </button>
                 </div>
             </form>
         </div>
     </div>
 </div>
+
 <script nonce="<%= locals.cspNonce || '' %>">
-document.addEventListener("DOMContentLoaded", () => {
-    const modal = document.getElementById("modalProjectAdmin");
-    const form = document.getElementById("projectAdminForm");
+(function () {
+    const modal   = document.getElementById("modalProjectAdmin");
+    const form    = document.getElementById("projectAdminForm");
     if (!modal || !form) return;
-    // champ du formulaire -> clé data-project-* (camelCase)
+
+    const alertBox   = document.getElementById("projectFormAlert");
+    const submit     = document.getElementById("projectAdminSubmit");
+    const submitText = document.getElementById("projectSubmitText");
+    const spinner    = document.getElementById("projectSubmitSpinner");
+    const descArea   = document.getElementById("project-admin-description");
+    const descCount  = document.getElementById("descCount");
+
     const fields = {
-        title: "title", description: "description", category: "category", tags: "tags",
-        projectType: "type", client: "client", location: "location",
-        budget: "budget", duration: "duration", result: "result"
+        title: "title", description: "description", category: "category",
+        tags: "tags", projectType: "type", client: "client",
+        location: "location", budget: "budget", duration: "duration", result: "result"
     };
-    const alertBox = document.getElementById("projectFormAlert");
-    const submit = document.getElementById("projectAdminSubmit");
+
+    // Compteur description
+    descArea?.addEventListener("input", () => {
+        descCount.textContent = descArea.value.length;
+    });
+
+    // Pré-remplissage en mode édition
     modal.addEventListener("show.bs.modal", (event) => {
         const trigger = event.relatedTarget;
         const editing = trigger?.dataset.projectAction === "edit";
         form.reset();
-        form.dataset.editId = editing ? trigger.dataset.projectId : "";
+        descCount.textContent = "0";
         alertBox.className = "alert d-none";
+        form.dataset.editId = editing ? trigger.dataset.projectId : "";
+
         for (const [name, key] of Object.entries(fields)) {
+            const el = form.elements[name];
+            if (!el) continue;
             const dataKey = "project" + key[0].toUpperCase() + key.slice(1);
-            form.elements[name].value = editing ? (trigger.dataset[dataKey] || "") : "";
+            el.value = editing ? (trigger.dataset[dataKey] || "") : "";
         }
-        document.getElementById("projectImageHint").textContent = editing ? "(vide = conserver l'actuelle)" : "";
-        document.getElementById("modalProjectAdminLabel").textContent = editing ? "Modifier le projet" : "Créer un contenu portfolio";
-        submit.textContent = editing ? "Enregistrer les modifications" : "Créer le contenu";
+
+        // Pour la catégorie en édition, cherche par _id
+        if (editing && trigger.dataset.projectCategory) {
+            const sel = form.elements["category"];
+            for (const opt of sel.options) {
+                if (opt.value === trigger.dataset.projectCategory || opt.text === trigger.dataset.projectCategory) {
+                    opt.selected = true;
+                    break;
+                }
+            }
+        }
+
+        if (editing && descArea) descCount.textContent = descArea.value.length;
+        document.getElementById("projectImageHint").textContent = editing ? "(vide = conserver)" : "";
+        document.getElementById("modalProjectAdminLabel").textContent = editing ? "Modifier le projet" : "Créer un projet portfolio";
+        document.getElementById("projectModalSubtitle").textContent = editing ? "Modifiez les champs souhaités" : "Remplissez les informations du projet";
+        submitText.textContent = editing ? "Enregistrer" : "Créer le projet";
+        submit.disabled = false;
     });
+
+    // Soumission AJAX (création ET édition)
     form.addEventListener("submit", async (event) => {
-        const id = form.dataset.editId;
-        if (!id) return;
         event.preventDefault();
+        const id = form.dataset.editId;
         submit.disabled = true;
+        spinner.classList.remove("d-none");
+        alertBox.className = "alert d-none";
+
         try {
-            const response = await fetch(`/projects/${encodeURIComponent(id)}`, {
-                method: "PUT", body: new FormData(form), headers: { Accept: "application/json" }
+            const url    = id ? `/projects/${encodeURIComponent(id)}` : "/projects";
+            const method = id ? "PUT" : "POST";
+            const response = await fetch(url, {
+                method,
+                body: new FormData(form),
+                headers: { Accept: "application/json" }
             });
             const data = await response.json();
-            if (!response.ok) throw new Error(data.message || "Modification impossible.");
+            if (!response.ok) throw new Error(data.message || "Opération impossible.");
             window.location.reload();
         } catch (error) {
             submit.disabled = false;
+            spinner.classList.add("d-none");
             alertBox.className = "alert alert-danger";
             alertBox.textContent = error.message;
         }
     });
-});
+})();
 </script>
