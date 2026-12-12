@@ -181,7 +181,8 @@
         </div>
       </section>
 
-      <section class="container-fluid py-5 mb-5 mx-auto">
+      <section class="py-5 mb-5">
+        <div class="mx-auto" style="max-width:80%;">
         <div class="project-title text-center mb-5">
           <h2 class="fw-bold display-6">Discover our selected projects</h2>
         </div>
@@ -194,19 +195,32 @@
             <div class="carousel-inner">
               <% projects.forEach((project, index)=> { %>
                 <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
-                  <div class="card h-100 border-0 shadow-sm rounded-4">
-                    <img src="<%= assetUrl(project.imageUrl) %>" class="card-img-top" alt="<%= project.title %>">
+                  <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="d-flex justify-content-center align-items-center bg-light" style="height:11rem;">
+                      <img src="<%= assetUrl(project.imageUrl) %>" alt="<%= project.title %>"
+                        style="max-height:10rem;max-width:90%;width:auto;height:auto;object-fit:contain;display:block;">
+                    </div>
                     <div class="card-body p-4">
                       <h3 class="card-title h5 fw-bold">
                         <%= project.title %>
                       </h3>
-                      <p class="card-text text-muted">
+                      <p class="card-text text-muted" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">
                         <%= project.description %>
                       </p>
-                      <button type="button" class="btn btn-primary" data-bs-toggle="modal"
-                        data-bs-target="#projectModal" data-project-title="<%= project.title %>"
+                      <button type="button"
+                        class="btn rounded-pill px-4 mt-2"
+                        style="background:#111;color:#fff;border:1.5px solid #fff;"
+                        onmouseenter="this.style.background='#fff';this.style.color='#111';this.style.border='1.5px solid #111';"
+                        onmouseleave="this.style.background='#111';this.style.color='#fff';this.style.border='1.5px solid #fff';"
+                        data-bs-toggle="modal" data-bs-target="#projectModal"
+                        data-project-id="<%= project._id %>"
+                        data-project-title="<%= project.title %>"
                         data-project-image="<%= assetUrl(project.imageUrl) %>"
-                        data-project-description="<%= project.description %>">
+                        data-project-description="<%= project.description %>"
+                        data-project-type="<%= project.projectType || '' %>"
+                        data-project-location="<%= project.location || '' %>"
+                        data-project-tags="<%= (project.tags || []).join(',') %>"
+                        data-project-github="<%= project.github || '' %>">
                         View Project
                       </button>
                     </div>
@@ -248,7 +262,7 @@
               </div>
             </div>
             <% } %>
-
+        </div>
       </section>
 
       <section class="container py-5 mb-5 mb-5">
@@ -471,6 +485,51 @@
 
     
       
+
+      <!-- Modal projet -->
+      <div class="modal fade" id="projectModal" tabindex="-1" aria-labelledby="projectModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+          <div class="modal-content border-0 rounded-4 overflow-hidden">
+
+            <!-- Image header -->
+            <div class="modal-header border-0 p-0 position-relative" style="min-height:18rem;">
+              <img id="projectModalImage" src="" alt="" class="w-100 h-100 position-absolute top-0 start-0" style="object-fit:cover;z-index:0;">
+              <div class="position-absolute top-0 start-0 w-100 h-100" style="background:linear-gradient(to bottom,rgba(0,0,0,.35) 0%,rgba(0,0,0,.75) 100%);z-index:1;"></div>
+              <div class="position-relative z-2 p-4 w-100">
+                <div class="d-flex gap-2 flex-wrap mb-2" id="projectModalMeta"></div>
+                <h2 class="modal-title h4 fw-bold text-white mb-0" id="projectModalLabel"></h2>
+              </div>
+              <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" style="z-index:3;" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+
+            <!-- Corps -->
+            <div class="modal-body px-4 py-3">
+              <p id="projectModalDescription" class="text-muted mb-3"></p>
+              <div id="projectModalTags" class="d-flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Footer : boutons -->
+            <div class="modal-footer border-0 justify-content-between px-4 pb-4 pt-0">
+              <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Fermer</button>
+              <div class="d-flex gap-2">
+                <a id="projectModalDetail" href="#"
+                   class="btn rounded-pill px-4"
+                   style="background:#111;color:#fff;border:1.5px solid #111;">
+                  Voir la fiche &rarr;
+                </a>
+                <a id="projectModalGithub" href="#" target="_blank" rel="noopener noreferrer"
+                   class="btn rounded-pill px-4 d-none"
+                   style="background:#111;color:#fff;border:1.5px solid #fff;"
+                   onmouseenter="this.style.background='#fff';this.style.color='#111';"
+                   onmouseleave="this.style.background='#111';this.style.color='#fff';">
+                  GitHub / Live ↗
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
 
       <!-- Modal article -->
       <div class="modal fade" id="articleModal" tabindex="-1" aria-labelledby="articleModalLabel" aria-hidden="true">

@@ -265,7 +265,7 @@ nav ul li a.links,
   position: absolute;
   top: 0;
   right: 0;
-  width: clamp(18rem, 45%, 34rem);
+  width: 50%;
   height: 100%;
   object-fit: contain;
   object-position: right center;
@@ -273,6 +273,15 @@ nav ul li a.links,
   display: block;
   pointer-events: none;
 }
+
+/* Tablette (768px – 1199px) : légèrement réduite pour laisser de l'air au texte */
+@media (min-width: 48rem) and (max-width: 74.9375rem) {
+  .hero-overflow-img {
+    width: 45%;
+  }
+}
+
+/* Mobile (< 768px) : déjà géré plus bas, remis en flow normal */
 
 .hero-img-col {
   min-height: 0.0625rem;

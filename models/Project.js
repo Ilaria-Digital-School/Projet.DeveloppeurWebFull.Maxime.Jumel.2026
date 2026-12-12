@@ -38,6 +38,10 @@ const projectSchema = new mongoose.Schema({
     type: String,
     default: ""
   },
+  github: {
+    type: String,
+    default: ""
+  },
   category: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Category',

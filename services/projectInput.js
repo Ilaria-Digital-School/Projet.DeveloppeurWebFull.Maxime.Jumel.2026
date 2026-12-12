@@ -32,7 +32,8 @@ const parseProjectInput = (body = {}) => {
         location: text(body.location),
         budget: text(body.budget),
         duration: text(body.duration),
-        result: text(body.result)
+        result: text(body.result),
+        github: text(body.github)
     };
     if (!value.title || value.title.length > 160 || !value.description || value.description.length > 5000) {
         return { error: "Le titre et la description sont obligatoires." };
