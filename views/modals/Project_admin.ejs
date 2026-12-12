@@ -3,90 +3,194 @@
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
 
             <!-- Header -->
-            <div class="modal-header border-0 bg-dark text-white px-4 py-3">
+            <div class="modal-header border-0 px-4 py-3" style="background:#111;">
                 <div>
-                    <h2 class="modal-title h5 fw-bold mb-0" id="modalProjectAdminLabel">Créer un projet portfolio</h2>
+                    <h2 class="modal-title h5 fw-bold mb-0 text-white" id="modalProjectAdminLabel">Créer un projet portfolio</h2>
                     <p class="text-white-50 small mb-0" id="projectModalSubtitle">Remplissez les informations du projet</p>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
             </div>
 
-            <form id="projectAdminForm" novalidate>
-                <div class="modal-body p-4">
-                    <div id="projectFormAlert" class="alert d-none mb-3" role="alert"></div>
+            <form id="projectAdminForm" novalidate style="display:flex;flex-direction:column;flex:1 1 auto;overflow:hidden;min-height:0;">
+                <div class="modal-body p-0" style="overflow-y:auto;max-height:70vh;">
+                    <div id="projectFormAlert" class="alert alert-danger d-none mx-4 mt-4 mb-0" role="alert"></div>
 
-                    <!-- Titre + Description -->
-                    <div class="row g-3 mb-3">
-                        <div class="col-12">
-                            <label for="project-admin-title" class="form-label fw-semibold">Titre <span class="text-danger">*</span></label>
-                            <input id="project-admin-title" name="title" class="form-control form-control-lg" maxlength="160" placeholder="Ex : Refonte site e-commerce" required>
-                        </div>
-                        <div class="col-12">
-                            <label for="project-admin-description" class="form-label fw-semibold">Description <span class="text-danger">*</span></label>
-                            <textarea id="project-admin-description" name="description" class="form-control" rows="4" maxlength="5000" placeholder="Décrivez le projet en détail…" required></textarea>
-                            <div class="form-text text-end"><span id="descCount">0</span> / 5000</div>
+                    <!-- ── Section 1 : Identité du projet ── -->
+                    <div class="px-4 pt-4 pb-3">
+                        <p class="text-muted text-uppercase fw-semibold mb-3" style="font-size:.7rem;letter-spacing:.08em;">Identité du projet</p>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="project-admin-title" class="form-label fw-semibold small">Titre du projet <span class="text-danger">*</span></label>
+                                <input id="project-admin-title" name="title" class="form-control form-control-lg" maxlength="160" placeholder="Ex : Refonte site e-commerce Luxe Paris" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small" for="project-admin-type">Type de projet</label>
+                                <select id="project-admin-type" name="projectType" class="form-select">
+                                    <option value="">— Choisir un type —</option>
+                                    <optgroup label="Sites web">
+                                        <option value="Site vitrine">Site vitrine</option>
+                                        <option value="Site e-commerce">Site e-commerce</option>
+                                        <option value="Blog / Magazine">Blog / Magazine</option>
+                                        <option value="Portfolio">Portfolio</option>
+                                        <option value="Landing page">Landing page</option>
+                                        <option value="Refonte de site">Refonte de site</option>
+                                    </optgroup>
+                                    <optgroup label="Applications">
+                                        <option value="Application web">Application web</option>
+                                        <option value="Application mobile">Application mobile</option>
+                                        <option value="SaaS">SaaS</option>
+                                        <option value="API / Backend">API / Backend</option>
+                                    </optgroup>
+                                    <optgroup label="Services">
+                                        <option value="SEO & Référencement">SEO &amp; Référencement</option>
+                                        <option value="Design UX/UI">Design UX/UI</option>
+                                        <option value="Maintenance & Support">Maintenance &amp; Support</option>
+                                        <option value="Conseil & Audit">Conseil &amp; Audit</option>
+                                    </optgroup>
+                                    <option value="Autre">Autre</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small" for="project-admin-category">Catégorie</label>
+                                <select id="project-admin-category" name="category" class="form-select">
+                                    <option value="">— Aucune catégorie —</option>
+                                    <% (typeof projectCategories !== 'undefined' ? projectCategories : []).forEach((cat) => { %>
+                                        <option value="<%= cat._id %>"><%= cat.name %></option>
+                                    <% }) %>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label for="project-admin-description" class="form-label fw-semibold small">Description <span class="text-danger">*</span></label>
+                                <textarea id="project-admin-description" name="description" class="form-control" rows="4" maxlength="5000" placeholder="Décrivez le projet : objectifs, contexte, contraintes, stack technique…" required></textarea>
+                                <div class="d-flex justify-content-end mt-1">
+                                    <span class="text-muted" style="font-size:.75rem;"><span id="descCount">0</span> / 5 000</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <hr class="my-3">
+                    <hr class="mx-4 my-0">
 
-                    <!-- Catégorie + Tags -->
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold" for="project-admin-category">Catégorie</label>
-                            <select id="project-admin-category" name="category" class="form-select">
-                                <option value="">— Aucune catégorie —</option>
-                                <% (typeof projectCategories !== 'undefined' ? projectCategories : []).forEach((cat) => { %>
-                                    <option value="<%= cat._id %>"><%= cat.name %></option>
-                                <% }) %>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold" for="project-admin-tags">Tags <span class="text-muted fw-normal small">(virgule, 10 max)</span></label>
-                            <input id="project-admin-tags" name="tags" class="form-control" placeholder="react, node, seo">
+                    <!-- ── Section 2 : Client & Contexte ── -->
+                    <div class="px-4 py-3">
+                        <p class="text-muted text-uppercase fw-semibold mb-3" style="font-size:.7rem;letter-spacing:.08em;">Client &amp; Contexte</p>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small" for="project-admin-client">Nom du client</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-person text-muted"></i></span>
+                                    <input id="project-admin-client" name="client" class="form-control border-start-0" placeholder="Entreprise ou particulier">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small" for="project-admin-location">Lieu / Pays</label>
+                                <select id="project-admin-location" name="location" class="form-select">
+                                    <option value="">— Choisir un lieu —</option>
+                                    <optgroup label="🇫🇷 France">
+                                        <option value="Paris, France">Paris</option>
+                                        <option value="Lyon, France">Lyon</option>
+                                        <option value="Marseille, France">Marseille</option>
+                                        <option value="Bordeaux, France">Bordeaux</option>
+                                        <option value="Toulouse, France">Toulouse</option>
+                                        <option value="Nantes, France">Nantes</option>
+                                        <option value="Lille, France">Lille</option>
+                                        <option value="Strasbourg, France">Strasbourg</option>
+                                        <option value="Nice, France">Nice</option>
+                                        <option value="France">France (national)</option>
+                                    </optgroup>
+                                    <optgroup label="🌐 Remote">
+                                        <option value="Remote">Remote (100%)</option>
+                                        <option value="Hybride">Hybride</option>
+                                    </optgroup>
+                                    <optgroup label="🇪🇺 Europe">
+                                        <option value="Londres, Angleterre">Londres, Angleterre</option>
+                                        <option value="Bruxelles, Belgique">Bruxelles, Belgique</option>
+                                        <option value="Genève, Suisse">Genève, Suisse</option>
+                                        <option value="Amsterdam, Pays-Bas">Amsterdam, Pays-Bas</option>
+                                        <option value="Berlin, Allemagne">Berlin, Allemagne</option>
+                                        <option value="Madrid, Espagne">Madrid, Espagne</option>
+                                        <option value="Lisbonne, Portugal">Lisbonne, Portugal</option>
+                                        <option value="Rome, Italie">Rome, Italie</option>
+                                    </optgroup>
+                                    <optgroup label="🌍 International">
+                                        <option value="International">International</option>
+                                        <option value="Autre">Autre</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small" for="project-admin-duration">Durée</label>
+                                <select id="project-admin-duration" name="duration" class="form-select">
+                                    <option value="">— Durée estimée —</option>
+                                    <option value="Moins d'une semaine">Moins d'une semaine</option>
+                                    <option value="1 semaine">1 semaine</option>
+                                    <option value="2 semaines">2 semaines</option>
+                                    <option value="3 semaines">3 semaines</option>
+                                    <option value="1 mois">1 mois</option>
+                                    <option value="6 semaines">6 semaines</option>
+                                    <option value="2 mois">2 mois</option>
+                                    <option value="3 mois">3 mois</option>
+                                    <option value="6 mois">6 mois</option>
+                                    <option value="+ 6 mois">+ 6 mois</option>
+                                    <option value="En continu">En continu</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small" for="project-admin-budget">Budget</label>
+                                <select id="project-admin-budget" name="budget" class="form-select">
+                                    <option value="">— Fourchette de budget —</option>
+                                    <option value="< 500 €">&lt; 500 €</option>
+                                    <option value="500 – 1 000 €">500 – 1 000 €</option>
+                                    <option value="1 000 – 3 000 €">1 000 – 3 000 €</option>
+                                    <option value="3 000 – 5 000 €">3 000 – 5 000 €</option>
+                                    <option value="5 000 – 10 000 €">5 000 – 10 000 €</option>
+                                    <option value="10 000 – 20 000 €">10 000 – 20 000 €</option>
+                                    <option value="> 20 000 €">&gt; 20 000 €</option>
+                                    <option value="Sur devis">Sur devis</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small" for="project-admin-image">
+                                    Image du projet
+                                    <span class="text-muted fw-normal" id="projectImageHint"></span>
+                                </label>
+                                <input id="project-admin-image" name="image" type="file" class="form-control" accept="image/jpeg,image/png,image/webp">
+                                <div class="form-text">JPEG, PNG ou WebP — 5 Mo max</div>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Type + Client + Lieu -->
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold" for="project-admin-type">Type de projet</label>
-                            <input id="project-admin-type" name="projectType" class="form-control" placeholder="Site vitrine, App, etc.">
+                    <hr class="mx-4 my-0">
+
+                    <!-- ── Section 3 : Tags ── -->
+                    <div class="px-4 py-3">
+                        <p class="text-muted text-uppercase fw-semibold mb-2" style="font-size:.7rem;letter-spacing:.08em;">Tags techniques</p>
+                        <input type="hidden" id="project-admin-tags" name="tags">
+
+                        <!-- Chips sélectionnés -->
+                        <div id="tagSelected" class="d-flex flex-wrap gap-2 mb-2 min-height-chip"></div>
+
+                        <!-- Suggestions rapides -->
+                        <div class="d-flex flex-wrap gap-2 mb-2" id="tagSuggestions">
+                            <% ["HTML/CSS","JavaScript","TypeScript","React","Vue.js","Next.js","Node.js","PHP","WordPress","Python","Laravel","MongoDB","MySQL","Docker","AWS","SEO","UX/UI","Bootstrap","Tailwind","Figma","Mobile","API REST","GraphQL"].forEach(t => { %>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill tag-suggest py-0 px-2" data-tag="<%= t %>" style="font-size:.78rem;"><%= t %></button>
+                            <% }) %>
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold" for="project-admin-client">Client</label>
-                            <input id="project-admin-client" name="client" class="form-control" placeholder="Nom du client">
+
+                        <!-- Champ libre -->
+                        <div class="input-group input-group-sm mt-2" style="max-width:28rem;">
+                            <input id="tagCustomInput" type="text" class="form-control" placeholder="Tag personnalisé…" maxlength="40">
+                            <button type="button" class="btn btn-outline-dark" id="tagAddBtn">Ajouter</button>
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold" for="project-admin-location">Lieu</label>
-                            <input id="project-admin-location" name="location" class="form-control" placeholder="Paris, Remote…">
-                        </div>
+                        <div class="form-text">10 tags max · cliquez sur une suggestion ou saisissez le vôtre</div>
                     </div>
 
-                    <!-- Budget + Durée + Image -->
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold" for="project-admin-budget">Budget</label>
-                            <input id="project-admin-budget" name="budget" class="form-control" placeholder="Ex : 3 000 €">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold" for="project-admin-duration">Durée</label>
-                            <input id="project-admin-duration" name="duration" class="form-control" placeholder="Ex : 3 semaines">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold" for="project-admin-image">
-                                Image
-                                <span class="text-muted fw-normal small" id="projectImageHint"></span>
-                            </label>
-                            <input id="project-admin-image" name="image" type="file" class="form-control" accept="image/jpeg,image/png,image/webp">
-                            <div class="form-text">JPEG, PNG ou WebP — 5 Mo max</div>
-                        </div>
-                    </div>
+                    <hr class="mx-4 my-0">
 
-                    <!-- Résultat -->
-                    <div class="mb-1">
-                        <label for="project-admin-result" class="form-label fw-semibold">Résultat final</label>
-                        <textarea id="project-admin-result" name="result" class="form-control" rows="3" maxlength="3000" placeholder="Ce qu'a apporté le projet…"></textarea>
+                    <!-- ── Section 4 : Résultat ── -->
+                    <div class="px-4 py-3">
+                        <p class="text-muted text-uppercase fw-semibold mb-2" style="font-size:.7rem;letter-spacing:.08em;">Résultat &amp; Impact</p>
+                        <textarea id="project-admin-result" name="result" class="form-control" rows="3" maxlength="3000" placeholder="Qu'est-ce que ce projet a apporté concrètement ? (chiffres, métriques, retours client…)"></textarea>
                     </div>
                 </div>
 
@@ -105,8 +209,9 @@
 
 <script nonce="<%= locals.cspNonce || '' %>">
 (function () {
-    const modal   = document.getElementById("modalProjectAdmin");
-    const form    = document.getElementById("projectAdminForm");
+    const MAX_TAGS = 10;
+    const modal      = document.getElementById("modalProjectAdmin");
+    const form       = document.getElementById("projectAdminForm");
     if (!modal || !form) return;
 
     const alertBox   = document.getElementById("projectFormAlert");
@@ -115,60 +220,128 @@
     const spinner    = document.getElementById("projectSubmitSpinner");
     const descArea   = document.getElementById("project-admin-description");
     const descCount  = document.getElementById("descCount");
+    const tagHidden  = document.getElementById("project-admin-tags");
+    const tagSelected = document.getElementById("tagSelected");
+    const tagCustom  = document.getElementById("tagCustomInput");
 
-    const fields = {
-        title: "title", description: "description", category: "category",
-        tags: "tags", projectType: "type", client: "client",
-        location: "location", budget: "budget", duration: "duration", result: "result"
+    // ── Tag manager ──────────────────────────────────────────────
+    let selectedTags = [];
+
+    const renderTags = () => {
+        tagSelected.innerHTML = "";
+        selectedTags.forEach((tag) => {
+            const badge = document.createElement("span");
+            badge.className = "badge rounded-pill d-inline-flex align-items-center gap-1 px-3 py-2";
+            badge.style.cssText = "background:#111;color:#fff;font-size:.78rem;cursor:default;";
+            badge.innerHTML = `${tag} <button type="button" aria-label="Retirer ${tag}" style="background:none;border:none;color:#aaa;padding:0;line-height:1;font-size:.85rem;cursor:pointer;" data-remove="${tag}">&times;</button>`;
+            tagSelected.appendChild(badge);
+        });
+        tagHidden.value = selectedTags.join(",");
+
+        // Griser les suggestions déjà sélectionnées
+        document.querySelectorAll(".tag-suggest").forEach((btn) => {
+            const t = btn.dataset.tag;
+            const active = selectedTags.includes(t);
+            btn.classList.toggle("btn-dark", active);
+            btn.classList.toggle("btn-outline-secondary", !active);
+            btn.disabled = !active && selectedTags.length >= MAX_TAGS;
+        });
     };
 
-    // Compteur description
-    descArea?.addEventListener("input", () => {
-        descCount.textContent = descArea.value.length;
+    const addTag = (raw) => {
+        const tag = raw.trim();
+        if (!tag || tag.length > 40 || selectedTags.includes(tag) || selectedTags.length >= MAX_TAGS) return;
+        selectedTags.push(tag);
+        renderTags();
+    };
+
+    const removeTag = (tag) => {
+        selectedTags = selectedTags.filter((t) => t !== tag);
+        renderTags();
+    };
+
+    tagSelected.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-remove]");
+        if (btn) removeTag(btn.dataset.remove);
     });
 
-    // Pré-remplissage en mode édition
+    document.querySelectorAll(".tag-suggest").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const tag = btn.dataset.tag;
+            if (selectedTags.includes(tag)) removeTag(tag);
+            else addTag(tag);
+        });
+    });
+
+    document.getElementById("tagAddBtn")?.addEventListener("click", () => {
+        addTag(tagCustom.value);
+        tagCustom.value = "";
+    });
+
+    tagCustom?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === ",") {
+            e.preventDefault();
+            addTag(tagCustom.value);
+            tagCustom.value = "";
+        }
+    });
+
+    // ── Compteur description ─────────────────────────────────────
+    descArea?.addEventListener("input", () => { descCount.textContent = descArea.value.length; });
+
+    // ── Champs scalaires (input + select) ───────────────────────
+    const scalarFields = ["title","description","category","projectType","client","location","budget","duration","result"];
+
+    // ── Pré-remplissage en mode édition ─────────────────────────
     modal.addEventListener("show.bs.modal", (event) => {
         const trigger = event.relatedTarget;
         const editing = trigger?.dataset.projectAction === "edit";
         form.reset();
+        selectedTags = [];
         descCount.textContent = "0";
-        alertBox.className = "alert d-none";
+        alertBox.className = "alert alert-danger d-none";
         form.dataset.editId = editing ? trigger.dataset.projectId : "";
 
-        for (const [name, key] of Object.entries(fields)) {
+        scalarFields.forEach((name) => {
             const el = form.elements[name];
-            if (!el) continue;
+            if (!el) return;
+            const key = name === "projectType" ? "type" : name;
             const dataKey = "project" + key[0].toUpperCase() + key.slice(1);
             el.value = editing ? (trigger.dataset[dataKey] || "") : "";
-        }
+        });
 
-        // Pour la catégorie en édition, cherche par _id
+        // Catégorie : cherche par _id OU par texte
         if (editing && trigger.dataset.projectCategory) {
             const sel = form.elements["category"];
             for (const opt of sel.options) {
                 if (opt.value === trigger.dataset.projectCategory || opt.text === trigger.dataset.projectCategory) {
-                    opt.selected = true;
-                    break;
+                    opt.selected = true; break;
                 }
             }
         }
 
+        // Tags existants
+        if (editing && trigger.dataset.projectTags) {
+            trigger.dataset.projectTags.split(",").map(t => t.trim()).filter(Boolean).forEach(addTag);
+        } else {
+            renderTags();
+        }
+
         if (editing && descArea) descCount.textContent = descArea.value.length;
-        document.getElementById("projectImageHint").textContent = editing ? "(vide = conserver)" : "";
+        document.getElementById("projectImageHint").textContent = editing ? " (vide = conserver)" : "";
         document.getElementById("modalProjectAdminLabel").textContent = editing ? "Modifier le projet" : "Créer un projet portfolio";
         document.getElementById("projectModalSubtitle").textContent = editing ? "Modifiez les champs souhaités" : "Remplissez les informations du projet";
         submitText.textContent = editing ? "Enregistrer" : "Créer le projet";
         submit.disabled = false;
     });
 
-    // Soumission AJAX (création ET édition)
+    // ── Soumission AJAX ──────────────────────────────────────────
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
         const id = form.dataset.editId;
         submit.disabled = true;
         spinner.classList.remove("d-none");
-        alertBox.className = "alert d-none";
+        alertBox.className = "alert alert-danger d-none";
 
         try {
             const url    = id ? `/projects/${encodeURIComponent(id)}` : "/projects";

@@ -468,7 +468,7 @@
                                 <span class="badge bg-success bg-opacity-10 text-success fw-medium">Validé</span>
                             </div>
                             <span class="text-muted d-block mb-1" style="font-size: 0.85rem; font-weight: 500;">Mes Commandes</span>
-                            <p class="fs-3 fw-bold mb-0 text-dark">2</p>
+                            <p class="fs-3 fw-bold mb-0 text-dark"><%= (typeof orders !== 'undefined' ? orders.length : 0) %></p>
                         </div>
                     </div>
                 </div>

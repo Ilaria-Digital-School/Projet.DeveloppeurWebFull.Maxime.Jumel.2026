@@ -5,9 +5,9 @@
     <main class="login-container">
         <section class="login-card text-center">
             <img src="/images/upload/soulfydev.webp" class="brand-logo mb-3" alt="Soulfydev Logo">
-            <h1 class="h3 text-light mb-3"><%= success ? "Compte activé" : "Vérification impossible" %></h1>
+            <h1 class="h3 text-light mb-3 text-center text-white"><%= success ? "Compte activé" : "Vérification impossible" %></h1>
             <p class="text-light"><%= message %></p>
-            <a href="<%= success ? '/login' : '/register' %>" class="back-link">
+            <a href="<%= success ? '/login' : '/register' %>" class="back-link text-decoration-none text-light mt-3 d-block">
                 <%= success ? "Se connecter" : "Retour à l'inscription" %>
             </a>
         </section>

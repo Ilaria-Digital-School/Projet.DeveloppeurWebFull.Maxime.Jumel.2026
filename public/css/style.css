@@ -265,10 +265,10 @@ nav ul li a.links,
   position: absolute;
   top: 0;
   right: 0;
-  width: 52%;
+  width: clamp(18rem, 45%, 34rem);
   height: 100%;
   object-fit: contain;
-  object-position: right top;
+  object-position: right center;
   z-index: 20;
   display: block;
   pointer-events: none;
