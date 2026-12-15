@@ -188,6 +188,40 @@ views/                        Templates EJS
 public/                       CSS, JavaScript et images
 ```
 
+## Base de Données
+
+### Modèle Conceptuel (MCD)
+
+La base MongoDB contient **7 collections principales** avec les relations suivantes :
+
+```
+USER (pseudo, email, role, totalAcceptedRevenue)
+  ├─ orders[ ] (commandes avec statut et prix)
+  ├─ quoteRequests[ ] (demandes de devis)
+  └─ ticketClient[ ] (tickets support avec réponses)
+
+CATEGORY ◄─ ARTICLE, PROJECT, SERVICE
+  └─ articles, projects et services la référencent via ObjectId
+
+ARTICLE (title, description, image, category)
+PROJECT (title, type, client, location, github, category, tags)
+SERVICE (name, description, category)
+
+ACTIVITYLOG (action, type, actor, createdAt)
+NEWSLETTER (email, subscribed)
+```
+
+**Stockage** :
+- **Embedding** : orders, quoteRequests, ticketClient → intégrés dans User pour requête unique
+- **Reference** : Category ← Articles, Projects, Services pour déduplication
+
+**💰 Chiffre d'affaires** :
+- Champ `totalAcceptedRevenue` dans User
+- Calculé sur les commandes avec statut `"Complété"`
+- Mise à jour automatique lors de `POST /api/orders/:orderId/status`
+
+👉 **Documentation complète** : [`docs/MCD.md`](docs/MCD.md)
+
 ## API HTTP
 
 ### Conventions
