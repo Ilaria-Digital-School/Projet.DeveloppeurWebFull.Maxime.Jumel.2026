@@ -72,6 +72,35 @@ const passwordResetLimiter = rateLimit({
 // ──────────────────────────────────────────────
 // Middlewares
 // ──────────────────────────────────────────────
+
+// Bloquer l'accès aux fichiers sensibles
+app.use((req, res, next) => {
+    const path = req.path.toLowerCase();
+    const blocked = [
+        '/.env',
+        '/.env.local',
+        '/.env.example',
+        '/.git',
+        '/.gitignore',
+        '/package.json',
+        '/package-lock.json',
+        '/config.js',
+        '/.ds_store',
+        '/admin.php',
+        '/wp-admin',
+        'web.config'
+    ];
+
+    if (blocked.includes(path) || path.endsWith('.env')) {
+        return res.status(403).json({
+            success: false,
+            errcode: 403,
+            message: "Accès refusé."
+        });
+    }
+    next();
+});
+
 if (isRateLimitEnabled) {
     app.use(globalLimiter);
 

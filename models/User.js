@@ -47,6 +47,7 @@ const UserSchema = new mongoose.Schema({
         created_at: { type: Date, default: Date.now },
         updated_at: { type: Date, default: Date.now }
     }],
+    totalAcceptedRevenue: { type: Number, default: 0 },
 
     quoteRequests: [{
         title: { type: String, required: true, maxlength: 120 },
@@ -75,6 +76,17 @@ const UserSchema = new mongoose.Schema({
         }]
     }]
 });
+
+UserSchema.methods.calculateTotalAcceptedRevenue = function() {
+    return this.orders
+        .filter(order => order.status === "Complété")
+        .reduce((sum, order) => sum + (order.total_price || 0), 0);
+};
+
+UserSchema.methods.updateTotalAcceptedRevenue = async function() {
+    this.totalAcceptedRevenue = this.calculateTotalAcceptedRevenue();
+    return this.save();
+};
 
 const User = db.model("User", UserSchema);
 module.exports = User;

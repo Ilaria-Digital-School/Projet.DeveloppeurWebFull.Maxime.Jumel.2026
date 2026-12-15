@@ -1322,8 +1322,11 @@ router.post("/api/orders/:orderId/status", isAdmin, async (req, res) => {
         order.updated_at = new Date();
         await client.save();
 
+        // Recalculer le chiffre d'affaires total accepté
+        await client.updateTotalAcceptedRevenue();
+
         if (req.xhr || req.headers.accept?.includes("json")) {
-            return res.status(200).json({ success: true, message: "Statut mis à jour avec succès.", status });
+            return res.status(200).json({ success: true, message: "Statut mis à jour avec succès.", status, totalRevenue: client.totalAcceptedRevenue });
         }
         return res.redirect("/dashboard?success=order_updated");
     } catch (error) {
@@ -1500,6 +1503,9 @@ router.get("/dashboard", isAuthenticated, async (req, res) => {
             stats.totalMembers = allUsers.length;
             stats.totalOrders = orders.length;
             stats.activeOrders = orders.filter(order => order.status === "En cours" || order.status === "En attente").length;
+            stats.totalRevenue = orders
+                .filter(order => order.status === "Complété")
+                .reduce((sum, order) => sum + (order.total_price || 0), 0);
         } else {
             const clientDoc = await User.findById(user.id);
             if (clientDoc && clientDoc.ticketClient) {
@@ -1523,6 +1529,11 @@ router.get("/dashboard", isAuthenticated, async (req, res) => {
             }
             if (clientDoc && clientDoc.orders) {
                 orders = clientDoc.orders.slice().reverse();
+                stats.totalOrders = orders.length;
+                stats.activeOrders = orders.filter(order => order.status === "En cours" || order.status === "En attente").length;
+                stats.totalRevenue = orders
+                    .filter(order => order.status === "Complété")
+                    .reduce((sum, order) => sum + (order.total_price || 0), 0);
             }
         }
 
@@ -1763,11 +1774,37 @@ router.get("/api/admin/users/:userId/orders", isAdmin, async (req, res) => {
     if (!mongoose.isValidObjectId(userId))
         return res.status(400).json({ success: false, message: "Identifiant invalide." });
     try {
-        const user = await User.findById(userId).select("pseudo email orders").lean();
+        const user = await User.findById(userId).select("pseudo email orders totalAcceptedRevenue").lean();
         if (!user) return res.status(404).json({ success: false, message: "Utilisateur introuvable." });
-        return res.json({ success: true, user: { pseudo: user.pseudo, email: user.email }, orders: user.orders || [] });
+        return res.json({
+            success: true,
+            user: { pseudo: user.pseudo, email: user.email, totalAcceptedRevenue: user.totalAcceptedRevenue || 0 },
+            orders: user.orders || []
+        });
     } catch (err) {
         console.error("Erreur récupération commandes client:", err);
+        return res.status(500).json({ success: false, message: "Erreur serveur." });
+    }
+});
+
+// Admin / User : Chiffre d'affaires total accepté
+router.get("/api/revenue/total", isAuthenticated, async (req, res) => {
+    try {
+        const userId = req.session.userId;
+        const user = await User.findById(userId).select("totalAcceptedRevenue orders");
+        if (!user) return res.status(404).json({ success: false, message: "Utilisateur introuvable." });
+
+        // Recalculer au cas où il y aurait une desync
+        const calculatedRevenue = user.calculateTotalAcceptedRevenue();
+
+        return res.json({
+            success: true,
+            totalAcceptedRevenue: user.totalAcceptedRevenue || 0,
+            completedOrders: user.orders?.filter(o => o.status === "Complété").length || 0,
+            totalOrders: user.orders?.length || 0
+        });
+    } catch (err) {
+        console.error("Erreur calcul chiffre d'affaires:", err);
         return res.status(500).json({ success: false, message: "Erreur serveur." });
     }
 });
